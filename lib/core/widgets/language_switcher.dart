@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../localization/app_language.dart';
 import '../theme/app_colors.dart';
 
-/// Перемикач «Українська | English» у правому верхньому куті.
 class LanguageSwitcher extends StatelessWidget {
   const LanguageSwitcher({super.key});
 

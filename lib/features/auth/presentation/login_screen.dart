@@ -5,8 +5,6 @@ import '../../../core/layout/auth_layout.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/widgets.dart';
 
-/// Екран входу (FR2). Бізнес-логіки немає: кнопка «Увійти»
-/// одразу відкриває головний екран, як після успішної авторизації.
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 

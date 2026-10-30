@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
-/// Біла картка з рамкою та заокругленими кутами.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,

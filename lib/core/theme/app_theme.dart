@@ -37,7 +37,6 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        // Мітка завжди зверху поля, як у макетах.
         floatingLabelBehavior: FloatingLabelBehavior.always,
         labelStyle: const TextStyle(fontSize: 12),
         floatingLabelStyle: const TextStyle(fontSize: 12),

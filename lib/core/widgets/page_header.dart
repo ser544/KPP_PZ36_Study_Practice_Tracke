@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Заголовок сторінки з підзаголовком і необов'язковою кнопкою справа.
 class PageHeader extends StatelessWidget {
   const PageHeader({
     super.key,

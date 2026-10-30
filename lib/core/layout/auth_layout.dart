@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../widgets/widgets.dart';
 
-/// Макет екранів авторизації: ліворуч брендова панель, праворуч форма.
-/// Екран передає лише [title], [subtitle] та вміст форми [child].
 class AuthLayout extends StatelessWidget {
   const AuthLayout({
     super.key,
@@ -91,7 +89,7 @@ class _FormPane extends StatelessWidget {
             ),
           ),
         ),
-        const Positioned(top: 20, right: 24, child: LanguageSwitcher()),
+        //const Positioned(top: 20, right: 24, child: LanguageSwitcher()),
       ],
     );
   }

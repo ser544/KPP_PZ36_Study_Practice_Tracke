@@ -16,7 +16,6 @@ import 'app_routes.dart';
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.login,
   routes: [
-    // Екрани без бічного меню
     GoRoute(
       path: AppRoutes.login,
       builder: (context, state) => const LoginScreen(),
@@ -34,7 +33,6 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const ResetPasswordScreen(),
     ),
 
-    // Екрани з верхньою панеллю та бічним меню
     ShellRoute(
       builder: (context, state, child) =>
           AppShell(currentPath: state.uri.path, child: child),

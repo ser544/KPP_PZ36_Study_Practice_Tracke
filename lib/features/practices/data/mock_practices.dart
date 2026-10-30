@@ -1,5 +1,3 @@
-/// Тимчасові hardcoded-дані (до підключення бекенду).
-
 class Skill {
   const Skill({required this.title, required this.description});
 
@@ -41,7 +39,6 @@ class Practice {
 
   String get period => '$start — $end';
 
-  /// «1 день», «24 дні», «5 днів».
   String get daysLeftLabel {
     final mod100 = daysLeft % 100;
     final mod10 = daysLeft % 10;

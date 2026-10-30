@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Палітра, знята з макетів Figma.
 abstract final class AppColors {
   static const primary = Color(0xFF4252B6);
   static const primaryMuted = Color(0xFF8E98D8);

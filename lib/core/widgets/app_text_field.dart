@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Стилізоване текстове поле: мітка зверху, червона рамка при помилці.
-/// Валідації тут немає – лише відображення [errorText], якщо його передано.
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,

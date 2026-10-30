@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Круглий аватар користувача.
-/// Якщо файл assets/images/avatar.jpg відсутній (або [showPhoto] = false),
-/// показується стандартний аватар.
 class AppAvatar extends StatelessWidget {
   const AppAvatar({super.key, this.size = 72, this.showPhoto = true});
 

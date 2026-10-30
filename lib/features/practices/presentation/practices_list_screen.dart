@@ -6,7 +6,6 @@ import '../../../core/widgets/widgets.dart';
 import '../data/mock_practices.dart';
 import 'widgets/practice_list_tile.dart';
 
-/// Головний екран «Мої практики» (FR9). Список – із hardcoded-даних.
 class PracticesListScreen extends StatelessWidget {
   const PracticesListScreen({super.key});
 

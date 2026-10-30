@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Логотип із назвою застосунку.
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.size = 36});
 

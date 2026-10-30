@@ -5,8 +5,6 @@ import '../../../core/layout/auth_layout.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/widgets.dart';
 
-/// Екран нового пароля за посиланням (FR3). Кнопка «Зберегти» повертає
-/// користувача на екран входу.
 class ResetPasswordScreen extends StatelessWidget {
   const ResetPasswordScreen({super.key});
 

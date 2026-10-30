@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Другорядна кнопка (з рамкою), наприклад «Редагувати».
-/// [compact] робить кнопку меншою – для рядків списків.
 class SecondaryButton extends StatelessWidget {
   const SecondaryButton({
     super.key,

@@ -5,9 +5,6 @@ import '../../../core/layout/auth_layout.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/widgets.dart';
 
-/// Екран відновлення пароля (FR3). Листа ніхто не надсилає: показуємо
-/// повідомлення і одразу відкриваємо екран нового пароля – так ми
-/// імітуємо перехід за посиланням із листа.
 class ForgotPasswordScreen extends StatelessWidget {
   const ForgotPasswordScreen({super.key});
 

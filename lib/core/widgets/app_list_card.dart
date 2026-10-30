@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
-/// Біла картка-список: необов'язковий [header] та рядки [children],
-/// розділені тонкими лініями.
 class AppListCard extends StatelessWidget {
   const AppListCard({super.key, required this.children, this.header});
 
@@ -23,7 +21,6 @@ class AppListCard extends StatelessWidget {
       ],
     ];
 
-    // Material (а не Container) потрібен, щоб InkWell у рядках показував ефект натискання.
     return Material(
       color: Colors.white,
       clipBehavior: Clip.antiAlias,

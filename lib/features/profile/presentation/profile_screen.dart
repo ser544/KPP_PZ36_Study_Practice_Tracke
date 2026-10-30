@@ -7,7 +7,6 @@ import '../../../core/widgets/widgets.dart';
 import '../data/mock_profile.dart';
 import 'widgets/change_photo_dialog.dart';
 
-/// Екран «Мій профіль» (FR4, FR22). Дані користувача – hardcoded.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 

@@ -7,7 +7,6 @@ import '../../data/mock_practices.dart';
 const double _dateColumnWidth = 120;
 const double _chevronWidth = 32;
 
-/// Шапка таблиці практик («НАЗВА ТА БАЗА ПРАКТИКИ / ПОЧАТОК / ЗАВЕРШЕННЯ»).
 class PracticeTableHeader extends StatelessWidget {
   const PracticeTableHeader({super.key});
 
@@ -41,7 +40,6 @@ class PracticeTableHeader extends StatelessWidget {
   }
 }
 
-/// Рядок практики у списку.
 class PracticeListTile extends StatelessWidget {
   const PracticeListTile({
     super.key,

@@ -5,8 +5,6 @@ import '../../../../core/widgets/widgets.dart';
 import '../../data/mock_practices.dart';
 import 'skill_tile.dart';
 
-/// Вкладка «Огляд» на екрані деталей практики (FR21):
-/// прогрес завдань, статистика та навички.
 class PracticeOverviewTab extends StatelessWidget {
   const PracticeOverviewTab({
     super.key,

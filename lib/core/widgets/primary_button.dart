@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Основна кнопка (заповнена, у формі «пігулки»).
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -14,7 +13,6 @@ class PrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
 
-  /// Розтягнути на всю доступну ширину.
   final bool expanded;
 
   @override

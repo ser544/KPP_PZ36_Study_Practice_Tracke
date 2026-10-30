@@ -7,8 +7,6 @@ import '../../../core/widgets/widgets.dart';
 import '../data/mock_practices.dart';
 import 'widgets/practice_overview_tab.dart';
 
-/// Деталі практики (FR21): шапка, інформація та вкладки
-/// «Огляд / Завдання / Щоденник». Реалізовано вкладку «Огляд».
 class PracticeDetailsScreen extends StatefulWidget {
   const PracticeDetailsScreen({super.key, required this.practiceId});
 

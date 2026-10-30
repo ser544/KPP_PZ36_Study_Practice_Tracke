@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/widgets.dart';
 
-/// Діалог обрізання фото (FR7). Це візуальний макет: рамка не рухається
-/// і зображення не змінюється – лише відтворює дизайн.
 class CropPhotoDialog extends StatelessWidget {
   const CropPhotoDialog({super.key});
 
@@ -78,7 +76,6 @@ class CropPhotoDialog extends StatelessWidget {
   }
 }
 
-/// Малює рамку обрізання із сіткою 3×3.
 class _CropFramePainter extends CustomPainter {
   const _CropFramePainter();
 

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Кнопка-посилання без фону: «Забули пароль?», «Скасувати»,
-/// а також червона «Видалити» / «Вийти» (destructive).
 class TextLinkButton extends StatelessWidget {
   const TextLinkButton({
     super.key,

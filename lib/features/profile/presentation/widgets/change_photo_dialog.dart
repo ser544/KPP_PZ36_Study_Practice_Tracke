@@ -4,9 +4,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/widgets.dart';
 import 'crop_photo_dialog.dart';
 
-/// Діалог зміни фото профілю (FR7).
-/// Повертає через Navigator.pop: true – фото є, false – фото видалено,
-/// null – діалог скасовано.
 class ChangePhotoDialog extends StatefulWidget {
   const ChangePhotoDialog({super.key, required this.hasPhoto});
 

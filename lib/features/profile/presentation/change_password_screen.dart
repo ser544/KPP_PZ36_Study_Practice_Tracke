@@ -5,8 +5,6 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/widgets.dart';
 
-/// Екран «Змінити пароль» (FR6). Перевірок немає: кнопка повертає
-/// користувача до профілю.
 class ChangePasswordScreen extends StatelessWidget {
   const ChangePasswordScreen({super.key});
 

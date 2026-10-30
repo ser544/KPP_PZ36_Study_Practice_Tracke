@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import 'app_card.dart';
 
-/// Картка зі статистичним показником: іконка, назва, велике значення, підпис.
 class StatCard extends StatelessWidget {
   const StatCard({
     super.key,

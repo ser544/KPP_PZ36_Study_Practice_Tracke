@@ -4,8 +4,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../data/mock_practices.dart';
 
-/// Рядок навички: іконка, назва, опис досвіду та необов'язковий
-/// віджет праворуч [trailing] (кнопки або стрілка).
 class SkillTile extends StatelessWidget {
   const SkillTile({super.key, required this.skill, this.trailing});
 

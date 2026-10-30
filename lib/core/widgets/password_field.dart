@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import 'app_text_field.dart';
 
-/// Поле пароля з кнопкою «показати / приховати».
 class PasswordField extends StatefulWidget {
   const PasswordField({
     super.key,

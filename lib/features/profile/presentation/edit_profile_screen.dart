@@ -6,8 +6,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/widgets.dart';
 import '../data/mock_profile.dart';
 
-/// Екран «Редагувати профіль» (FR5): змінюються лише ім'я та прізвище,
-/// пошта доступна тільки для перегляду.
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
 

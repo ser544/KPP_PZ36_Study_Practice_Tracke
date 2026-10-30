@@ -1,4 +1,3 @@
-/// Відступи та розміри, спільні для всього застосунку.
 abstract final class AppSpacing {
   static const double xs = 4;
   static const double s = 8;
@@ -13,7 +12,5 @@ abstract final class AppSpacing {
   static const double appBarHeight = 64;
   static const double sidebarWidth = 240;
 
-  /// Застосунок розрахований на широкий макет (веб).
-  /// Якщо вікно вужче – з'являється горизонтальний скрол.
   static const double minAppWidth = 960;
 }

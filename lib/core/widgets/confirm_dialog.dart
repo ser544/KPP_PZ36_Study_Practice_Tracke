@@ -4,7 +4,6 @@ import '../theme/app_colors.dart';
 import 'primary_button.dart';
 import 'text_link_button.dart';
 
-/// Діалог підтвердження дії. Повертає true, якщо користувач підтвердив.
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,

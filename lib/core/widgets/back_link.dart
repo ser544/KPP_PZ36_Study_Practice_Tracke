@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Посилання «← Назва попереднього екрана» над заголовком сторінки.
 class BackLink extends StatelessWidget {
   const BackLink({super.key, required this.label, required this.onPressed});
 

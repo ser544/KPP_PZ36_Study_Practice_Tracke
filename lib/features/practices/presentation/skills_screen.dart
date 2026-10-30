@@ -5,7 +5,6 @@ import '../../../core/widgets/widgets.dart';
 import '../data/mock_practices.dart';
 import 'widgets/skill_tile.dart';
 
-/// Екран «Мої навички» (FR15): особистий досвід з усіх практик.
 class SkillsScreen extends StatelessWidget {
   const SkillsScreen({super.key});
 

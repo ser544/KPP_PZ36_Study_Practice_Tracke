@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Іконка в закругленому світло-індиго квадраті (для рядків списків).
 class IconBadge extends StatelessWidget {
   const IconBadge({super.key, required this.icon, this.size = 40});
 

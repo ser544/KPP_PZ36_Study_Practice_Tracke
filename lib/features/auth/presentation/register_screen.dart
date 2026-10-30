@@ -5,8 +5,6 @@ import '../../../core/layout/auth_layout.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/widgets.dart';
 
-/// Екран реєстрації (FR1). Кнопка «Зареєструватися» без перевірок
-/// переходить на головний екран.
 class RegisterScreen extends StatelessWidget {
   const RegisterScreen({super.key});
 
