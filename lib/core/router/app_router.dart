@@ -12,9 +12,11 @@ import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../layout/app_shell.dart';
 import 'app_routes.dart';
+import '../analytics/app_analytics.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.login,
+  observers: [AppAnalytics.observer],
   routes: [
     GoRoute(
       path: AppRoutes.login,

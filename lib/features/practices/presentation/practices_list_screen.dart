@@ -5,6 +5,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/widgets.dart';
 import '../data/mock_practices.dart';
 import 'widgets/practice_list_tile.dart';
+import '../../../core/analytics/app_analytics.dart';
 
 class PracticesListScreen extends StatelessWidget {
   const PracticesListScreen({super.key});
@@ -44,8 +45,10 @@ class PracticesListScreen extends StatelessWidget {
             for (final practice in MockData.practices)
               PracticeListTile(
                 practice: practice,
-                onTap: () =>
-                    context.go(AppRoutes.practiceDetailsPath(practice.id)),
+                onTap: () {
+                  AppAnalytics.logPracticeOpened(practice.id);
+                  context.go(AppRoutes.practiceDetailsPath(practice.id));
+                },
               ),
           ],
         ),
