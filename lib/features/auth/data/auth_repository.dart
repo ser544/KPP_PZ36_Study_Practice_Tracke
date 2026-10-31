@@ -2,25 +2,25 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'auth_failure.dart';
 
-/// Уся робота з Firebase Authentication зібрана в цьому класі.
-/// Екрани викликають його методи й отримують або результат,
-/// або [AuthFailure] з готовим повідомленням для користувача.
+/// All work with Firebase Authentication lives in this class.
+/// Screens call its methods and get either a result or an [AuthFailure]
+/// carrying a message that is ready to show to the user.
 class AuthRepository {
   AuthRepository({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
 
   final FirebaseAuth _auth;
 
-  /// Події входу та виходу.
+  /// Sign-in and sign-out events.
   Stream<User?> authStateChanges() => _auth.authStateChanges();
 
-  /// Події входу, виходу та зміни даних користувача (ім'я, фото).
+  /// Sign-in, sign-out and user data changes (name, photo).
   Stream<User?> userChanges() => _auth.userChanges();
 
   User? get currentUser => _auth.currentUser;
 
   bool get isSignedIn => _auth.currentUser != null;
 
-  /// Чекає, поки Firebase визначить початковий стан (відновить сеанс).
+  /// Waits until Firebase resolves the initial state (restores the session).
   Future<void> waitForInitialAuthState() => _auth.authStateChanges().first;
 
   Future<void> signUp({
@@ -37,6 +37,8 @@ class AuthRepository {
       await credential.user?.updateDisplayName(
         '${firstName.trim()} ${lastName.trim()}',
       );
+      // Reload so that userChanges() emits the user with the new name.
+      await credential.user?.reload();
     } on FirebaseAuthException catch (e) {
       throw _failure(e);
     }
@@ -58,8 +60,8 @@ class AuthRepository {
 
   Future<void> signOut() => _auth.signOut();
 
-  /// Надсилає лист для відновлення пароля. Результат однаковий,
-  /// незалежно від того, чи існує такий акаунт (FR3).
+  /// Sends the password reset email. The result is the same whether or not
+  /// the account exists (FR3).
   Future<void> sendPasswordReset(String email) async {
     try {
       await _auth.sendPasswordResetEmail(email: email.trim());
@@ -82,7 +84,7 @@ class AuthRepository {
     }
   }
 
-  /// Зберігає лише посилання на фото. Null – видалити фото.
+  /// Stores only the photo link. Null removes the photo.
   Future<void> updatePhotoUrl(String? url) async {
     final user = _requireUser();
     try {
@@ -93,8 +95,8 @@ class AuthRepository {
     }
   }
 
-  /// Спершу повторно підтверджує особу поточним паролем,
-  /// потім змінює пароль.
+  /// Re-authenticates with the current password first,
+  /// then changes the password.
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,
@@ -135,7 +137,7 @@ class AuthRepository {
       case 'invalid-credential':
       case 'wrong-password':
       case 'user-not-found':
-        // Не уточнюємо, яке саме поле неправильне (FR2).
+        // Do not reveal which field is wrong (FR2).
         return 'Не вдалося увійти. Перевірте електронну пошту й пароль.';
       case 'email-already-in-use':
         return 'Акаунт із такою електронною поштою вже існує.';
@@ -157,5 +159,5 @@ class AuthRepository {
   }
 }
 
-/// Спільний екземпляр репозиторію для всього застосунку.
+/// Shared repository instance for the whole app.
 final AuthRepository authRepository = AuthRepository();

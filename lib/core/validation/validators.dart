@@ -48,6 +48,20 @@ abstract final class Validators {
     return null;
   }
 
+  /// A new password that must also differ from the current one.
+  static String? Function(String?) newPasswordDifferentFrom(
+    String Function() current,
+  ) {
+    return (value) {
+      final error = newPassword(value);
+      if (error != null) return error;
+      if (value == current()) {
+        return 'Новий пароль має відрізнятися від поточного';
+      }
+      return null;
+    };
+  }
+
   /// The confirmation must match the value returned by [original].
   static String? Function(String?) confirmPassword(
     String Function() original,
