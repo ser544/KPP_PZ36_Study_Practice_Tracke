@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/widgets.dart';
 import '../data/mock_profile.dart';
 import 'widgets/change_photo_dialog.dart';
+import '../../auth/data/auth_repository.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -36,8 +37,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       confirmLabel: 'Вийти',
       destructive: true,
     );
-    if (confirmed && mounted) {
-      context.go(AppRoutes.login);
+    if (confirmed) {
+      await authRepository.signOut();
     }
   }
 

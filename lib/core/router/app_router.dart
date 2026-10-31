@@ -1,22 +1,39 @@
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/data/auth_repository.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
-import '../../features/auth/presentation/reset_password_screen.dart';
 import '../../features/practices/presentation/practice_details_screen.dart';
 import '../../features/practices/presentation/practices_list_screen.dart';
 import '../../features/practices/presentation/skills_screen.dart';
 import '../../features/profile/presentation/change_password_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../analytics/app_analytics.dart';
 import '../layout/app_shell.dart';
 import 'app_routes.dart';
-import '../analytics/app_analytics.dart';
+import 'auth_refresh_notifier.dart';
+
+/// Екрани, доступні без входу.
+const _publicPaths = {
+  AppRoutes.login,
+  AppRoutes.register,
+  AppRoutes.forgotPassword,
+};
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.login,
   observers: [AppAnalytics.observer],
+  refreshListenable: AuthRefreshNotifier(authRepository.authStateChanges()),
+  redirect: (context, state) {
+    final signedIn = authRepository.isSignedIn;
+    final isPublic = _publicPaths.contains(state.uri.path);
+
+    if (!signedIn && !isPublic) return AppRoutes.login;
+    if (signedIn && isPublic) return AppRoutes.practices;
+    return null;
+  },
   routes: [
     GoRoute(
       path: AppRoutes.login,
@@ -30,11 +47,6 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.forgotPassword,
       builder: (context, state) => const ForgotPasswordScreen(),
     ),
-    GoRoute(
-      path: AppRoutes.resetPassword,
-      builder: (context, state) => const ResetPasswordScreen(),
-    ),
-
     ShellRoute(
       builder: (context, state, child) =>
           AppShell(currentPath: state.uri.path, child: child),
