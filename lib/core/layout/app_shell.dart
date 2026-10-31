@@ -82,13 +82,6 @@ class _TopBar extends StatelessWidget {
         color: Colors.white,
         border: Border(bottom: BorderSide(color: AppColors.divider)),
       ),
-      /*child: const Row(
-        children: [
-          AppLogo(),
-          Spacer(),
-          LanguageSwitcher(),
-        ],
-      ),*/
     );
   }
 }

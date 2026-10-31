@@ -9,6 +9,7 @@ import '../../auth/data/auth_failure.dart';
 import '../../auth/data/auth_repository.dart';
 import '../data/user_profile.dart';
 import 'widgets/change_photo_dialog.dart';
+import '../../../core/dev/sentry_test_button.dart';
 
 /// "My profile" screen (FR4, FR22). The data comes from Firebase Auth.
 class ProfileScreen extends StatefulWidget {
@@ -162,6 +163,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             destructive: true,
                             onPressed: _logout,
                           ),
+                          const SizedBox(width: 12),
+                          const SentryTestButton(),
                         ],
                       ),
                       const SizedBox(height: 12),
