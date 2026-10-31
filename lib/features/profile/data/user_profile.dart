@@ -1,5 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../auth/data/auth_repository.dart';
+
 /// Profile data shown in the UI, built from the Firebase user.
 /// Firebase stores a single display name, so the first and last name
 /// are kept in it as "First Last" and split back here.
@@ -26,7 +28,9 @@ class UserProfile {
       firstName: space == -1 ? name : name.substring(0, space),
       lastName: space == -1 ? '' : name.substring(space + 1).trim(),
       email: user.email ?? '',
-      photoUrl: user.photoURL,
+      // The marker means the user removed the photo (see AuthRepository).
+      photoUrl:
+          user.photoURL == AuthRepository.noPhotoMarker ? null : user.photoURL,
     );
   }
 }

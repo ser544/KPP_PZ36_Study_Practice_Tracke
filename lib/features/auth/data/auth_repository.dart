@@ -8,6 +8,9 @@ import 'auth_failure.dart';
 class AuthRepository {
   AuthRepository({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
 
+  /// Stored in the photo URL field when the user removes the profile photo.
+  static const String noPhotoMarker = 'https://no-photo.invalid/';
+
   final FirebaseAuth _auth;
 
   /// Sign-in and sign-out events.
@@ -85,10 +88,14 @@ class AuthRepository {
   }
 
   /// Stores only the photo link. Null removes the photo.
+  ///
+  /// Firebase Auth cannot clear the photo from the client: passing null (or
+  /// an empty string) is silently ignored. So, to "remove" the photo we store
+  /// [noPhotoMarker], which the profile treats as "no photo".
   Future<void> updatePhotoUrl(String? url) async {
     final user = _requireUser();
     try {
-      await user.updatePhotoURL(url);
+      await user.updatePhotoURL(url ?? noPhotoMarker);
       await user.reload();
     } on FirebaseAuthException catch (e) {
       throw _failure(e);
