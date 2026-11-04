@@ -1,5 +1,5 @@
-/// Єдина точка імпорту спільних віджетів:
-/// import '.../core/widgets/widgets.dart';
+// Єдина точка імпорту спільних віджетів:
+// import '.../core/widgets/widgets.dart';
 export 'app_avatar.dart';
 export 'app_card.dart';
 export 'app_list_card.dart';

@@ -10,21 +10,22 @@ import 'firebase_options.dart';
 const String _sentryDsn = 'https://ae0135f0474133f9c47bf97bc5713afa@o4512345898876928.ingest.de.sentry.io/4512347057815632';
 
 Future<void> main() async {
-  await SentryFlutter.init(
-    (options) {
-      options.dsn = _sentryDsn;
-      options.environment = kDebugMode ? 'debug' : 'production';
-    },
-    appRunner: () async {
-      WidgetsFlutterBinding.ensureInitialized();
+  await Sentry.runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
 
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
 
-      await authRepository.waitForInitialAuthState();
+    await authRepository.waitForInitialAuthState();
 
-      runApp(const PracticeTrackerApp());
-    },
-  );
+    await SentryFlutter.init(
+      (options) {
+        options.dsn = _sentryDsn;
+        options.environment = kDebugMode ? 'debug' : 'production';
+      },
+      appRunner: () => runApp(const PracticeTrackerApp()),
+    );
+  }, (error, stackTrace) {
+  });
 }

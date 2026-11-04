@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../router/app_routes.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
-import '../widgets/widgets.dart';
 
 /// Каркас внутрішніх екранів: верхня панель, бічне меню та область вмісту.
 /// Вміст ([child]) уже обгорнуто у прокрутку і відступи – екранам

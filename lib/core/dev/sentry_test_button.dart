@@ -3,8 +3,6 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 
 import '../widgets/widgets.dart';
 
-/// TEMPORARY: sends one test error to Sentry for the lab report.
-/// Remove this file and its usage on the profile screen afterwards.
 class SentryTestButton extends StatelessWidget {
   const SentryTestButton({super.key});
 

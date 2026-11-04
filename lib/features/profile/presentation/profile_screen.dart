@@ -164,7 +164,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             onPressed: _logout,
                           ),
                           const SizedBox(width: 12),
-                          const SentryTestButton(),
+                          //const SentryTestButton(),
                         ],
                       ),
                       const SizedBox(height: 12),

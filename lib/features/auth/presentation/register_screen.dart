@@ -9,8 +9,6 @@ import '../../../core/widgets/widgets.dart';
 import '../data/auth_failure.dart';
 import '../data/auth_repository.dart';
 
-/// Registration screen (FR1): validated form and account creation
-/// through Firebase Auth.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -28,8 +26,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   bool _loading = false;
 
-  /// Switches to `always` after the first failed submit, so errors
-  /// update live while the user corrects them.
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
   String? _error;
 
@@ -62,7 +58,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
         email: _email.text,
         password: _password.text,
       );
-      // The router redirect opens the home screen once the user is signed in.
       AppAnalytics.logSignUp();
     } on AuthFailure catch (e) {
       if (mounted) setState(() => _error = e.message);
