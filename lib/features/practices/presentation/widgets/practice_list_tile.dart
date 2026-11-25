@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../data/mock_practices.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../data/models/practice.dart';
 
 const double _dateColumnWidth = 120;
 const double _chevronWidth = 32;
@@ -86,11 +87,11 @@ class PracticeListTile extends StatelessWidget {
             ),
             SizedBox(
               width: _dateColumnWidth,
-              child: Text(practice.start, style: dateStyle),
+              child: Text(formatDate(practice.startDate), style: dateStyle),
             ),
             SizedBox(
               width: _dateColumnWidth,
-              child: Text(practice.end, style: dateStyle),
+              child: Text(formatDate(practice.endDate), style: dateStyle),
             ),
             const SizedBox(
               width: _chevronWidth,

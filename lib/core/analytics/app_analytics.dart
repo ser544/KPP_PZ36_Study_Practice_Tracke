@@ -7,8 +7,9 @@ abstract final class AppAnalytics {
 
   /// Спостерігач за навігацією: надсилає подію screen_view
   /// при кожному переході між екранами.
-  static final FirebaseAnalyticsObserver observer =
-      FirebaseAnalyticsObserver(analytics: _analytics);
+  static final FirebaseAnalyticsObserver observer = FirebaseAnalyticsObserver(
+    analytics: _analytics,
+  );
 
   static Future<void> logLogin() => _analytics.logLogin(loginMethod: 'email');
 

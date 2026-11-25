@@ -90,8 +90,9 @@ class _AppTextFieldState extends State<AppTextField> {
       minLines: widget.minLines,
       maxLines: widget.obscureText ? 1 : widget.maxLines,
       validator: widget.validator,
-      autovalidateMode:
-          _touched ? AutovalidateMode.always : widget.autovalidateMode,
+      autovalidateMode: _touched
+          ? AutovalidateMode.always
+          : widget.autovalidateMode,
       onChanged: widget.onChanged,
       onFieldSubmitted: widget.onSubmitted,
       style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),

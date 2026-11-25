@@ -7,7 +7,8 @@ import 'app.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'firebase_options.dart';
 
-const String _sentryDsn = 'https://ae0135f0474133f9c47bf97bc5713afa@o4512345898876928.ingest.de.sentry.io/4512347057815632';
+const String _sentryDsn =
+    'https://ae0135f0474133f9c47bf97bc5713afa@o4512345898876928.ingest.de.sentry.io/4512347057815632';
 
 Future<void> main() async {
   await Sentry.runZonedGuarded(() async {
@@ -19,13 +20,9 @@ Future<void> main() async {
 
     await authRepository.waitForInitialAuthState();
 
-    await SentryFlutter.init(
-      (options) {
-        options.dsn = _sentryDsn;
-        options.environment = kDebugMode ? 'debug' : 'production';
-      },
-      appRunner: () => runApp(const PracticeTrackerApp()),
-    );
-  }, (error, stackTrace) {
-  });
+    await SentryFlutter.init((options) {
+      options.dsn = _sentryDsn;
+      options.environment = kDebugMode ? 'debug' : 'production';
+    }, appRunner: () => runApp(const PracticeTrackerApp()));
+  }, (error, stackTrace) {});
 }

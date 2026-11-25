@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/layout/auth_layout.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/validation/validators.dart';
 import '../../../core/widgets/widgets.dart';
-import '../data/auth_failure.dart';
-import '../data/auth_repository.dart';
+import '../state/auth_provider.dart';
 
 /// Password recovery screen (FR3). Firebase sends the email with a link,
 /// and the user sets the new password on the page behind that link.
@@ -21,13 +21,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
 
-  bool _loading = false;
-
   /// Switches to `always` after the first failed submit, so errors
   /// update live while the user corrects them.
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
-  bool _sent = false;
-  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<AuthProvider>().clearMessages();
+    });
+  }
 
   @override
   void dispose() {
@@ -36,30 +40,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Future<void> _submit() async {
-    if (_loading) return;
+    final auth = context.read<AuthProvider>();
+    if (auth.isBusy) return;
+
     if (!_formKey.currentState!.validate()) {
       setState(() => _autovalidate = AutovalidateMode.always);
       return;
     }
 
-    setState(() {
-      _loading = true;
-      _error = null;
-      _sent = false;
-    });
-
-    try {
-      await authRepository.sendPasswordReset(_email.text);
-      if (mounted) setState(() => _sent = true);
-    } on AuthFailure catch (e) {
-      if (mounted) setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
+    await auth.sendPasswordReset(_email.text);
   }
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final loading = auth.isBusy;
+    final error = auth.error;
+
     return AuthLayout(
       title: 'Забули пароль?',
       subtitle:
@@ -75,18 +72,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.done,
-              enabled: !_loading,
+              enabled: !loading,
               autovalidateMode: _autovalidate,
               validator: Validators.email,
               onSubmitted: (_) => _submit(),
               suffixIcon: const Icon(Icons.mail_outline, size: 20),
             ),
             const SizedBox(height: 24),
-            if (_error != null) ...[
-              FormMessage(text: _error!),
+            if (error != null) ...[
+              FormMessage(text: error),
               const SizedBox(height: 16),
             ],
-            if (_sent) ...[
+            if (auth.passwordResetSent) ...[
               const FormMessage(
                 isError: false,
                 text: 'Якщо акаунт із такою поштою існує, ми надіслали на неї '
@@ -98,14 +95,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             PrimaryButton(
               label: 'Надіслати посилання',
               expanded: true,
-              loading: _loading,
+              loading: loading,
               onPressed: _submit,
             ),
             const SizedBox(height: 16),
             Center(
               child: TextLinkButton(
                 label: 'Повернутися до входу',
-                onPressed: _loading ? null : () => context.go(AppRoutes.login),
+                onPressed: loading ? null : () => context.go(AppRoutes.login),
               ),
             ),
           ],

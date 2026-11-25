@@ -4,14 +4,15 @@ import 'app_colors.dart';
 
 abstract final class AppTheme {
   static ThemeData get light {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: AppColors.primary,
-      onPrimary: Colors.white,
-      error: AppColors.error,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: AppColors.primary,
+          onPrimary: Colors.white,
+          error: AppColors.error,
+        );
 
     final base = ThemeData(
       useMaterial3: true,
@@ -45,10 +46,14 @@ abstract final class AppTheme {
           color: AppColors.textSecondary,
         ),
         errorStyle: const TextStyle(fontSize: 11, color: AppColors.error),
-        helperStyle:
-            const TextStyle(fontSize: 11, color: AppColors.textSecondary),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        helperStyle: const TextStyle(
+          fontSize: 11,
+          color: AppColors.textSecondary,
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
         border: border(AppColors.border),
         enabledBorder: border(AppColors.border),
         focusedBorder: border(AppColors.primary, 1.5),

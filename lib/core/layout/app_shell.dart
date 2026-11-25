@@ -94,7 +94,8 @@ class _Sidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     // «Навички» – наслідок практик, тому окремого пункту меню немає,
     // а екран /skills підсвічує пункт «Практики».
-    final practicesSelected = currentPath.startsWith(AppRoutes.practices) ||
+    final practicesSelected =
+        currentPath.startsWith(AppRoutes.practices) ||
         currentPath.startsWith(AppRoutes.skills);
     final profileSelected = currentPath.startsWith(AppRoutes.profile);
 

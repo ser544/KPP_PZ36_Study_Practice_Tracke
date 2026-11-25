@@ -1,26 +1,39 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../data/mock_practices.dart';
+import '../../data/models/skill.dart';
+import '../../data/practice_stats.dart';
 import 'skill_tile.dart';
 
+/// "Огляд" tab: task progress, key numbers and the skills of the practice.
 class PracticeOverviewTab extends StatelessWidget {
   const PracticeOverviewTab({
     super.key,
-    required this.practice,
+    required this.stats,
+    required this.skills,
+    required this.today,
     required this.onOpenTasks,
+    required this.onAddSkill,
+    required this.onEditSkill,
+    required this.onDeleteSkill,
   });
 
-  final Practice practice;
+  final PracticeStats stats;
+  final List<Skill> skills;
+  final DateTime today;
   final VoidCallback onOpenTasks;
+  final VoidCallback onAddSkill;
+  final ValueChanged<Skill> onEditSkill;
+  final ValueChanged<Skill> onDeleteSkill;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _TaskProgressCard(practice: practice, onOpenTasks: onOpenTasks),
+        _TaskProgressCard(stats: stats, onOpenTasks: onOpenTasks),
         const SizedBox(height: 16),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,7 +42,7 @@ class PracticeOverviewTab extends StatelessWidget {
               child: StatCard(
                 icon: Icons.schedule,
                 label: 'Сумарні години',
-                value: '${practice.totalHours} год',
+                value: formatHours(stats.totalHours),
                 caption: 'За всіма записами цієї практики',
               ),
             ),
@@ -38,7 +51,7 @@ class PracticeOverviewTab extends StatelessWidget {
               child: StatCard(
                 icon: Icons.school_outlined,
                 label: 'Навички практики',
-                value: '${practice.skills.length}',
+                value: '${skills.length}',
                 caption: 'Здобуті під час цієї практики',
               ),
             ),
@@ -47,23 +60,28 @@ class PracticeOverviewTab extends StatelessWidget {
               child: StatCard(
                 icon: Icons.calendar_today_outlined,
                 label: 'До завершення',
-                value: practice.daysLeftLabel,
-                caption: 'Станом на ${MockData.asOfDate}',
+                value: formatDays(stats.daysLeft),
+                caption: 'Станом на ${formatDate(today)}',
               ),
             ),
           ],
         ),
         const SizedBox(height: 16),
-        _SkillsCard(practice: practice),
+        _SkillsCard(
+          skills: skills,
+          onAdd: onAddSkill,
+          onEdit: onEditSkill,
+          onDelete: onDeleteSkill,
+        ),
       ],
     );
   }
 }
 
 class _TaskProgressCard extends StatelessWidget {
-  const _TaskProgressCard({required this.practice, required this.onOpenTasks});
+  const _TaskProgressCard({required this.stats, required this.onOpenTasks});
 
-  final Practice practice;
+  final PracticeStats stats;
   final VoidCallback onOpenTasks;
 
   @override
@@ -91,7 +109,7 @@ class _TaskProgressCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${practice.progressPercent}%',
+                '${stats.progressPercent}%',
                 style: const TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w600,
@@ -100,7 +118,7 @@ class _TaskProgressCard extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                '${practice.done} із ${practice.totalTasks} завдань виконано',
+                '${stats.done} із ${stats.totalTasks} завдань виконано',
                 style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
@@ -112,7 +130,7 @@ class _TaskProgressCard extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
-              value: practice.progressPercent / 100,
+              value: stats.progressPercent / 100,
               minHeight: 6,
               color: AppColors.primary,
               backgroundColor: AppColors.primarySoft,
@@ -121,11 +139,11 @@ class _TaskProgressCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(child: _TaskCount(value: practice.todo, label: 'До виконання')),
+              Expanded(child: _TaskCount(value: stats.todo, label: 'До виконання')),
               const SizedBox(width: 12),
-              Expanded(child: _TaskCount(value: practice.inProgress, label: 'В процесі')),
+              Expanded(child: _TaskCount(value: stats.inProgress, label: 'В процесі')),
               const SizedBox(width: 12),
-              Expanded(child: _TaskCount(value: practice.done, label: 'Виконано')),
+              Expanded(child: _TaskCount(value: stats.done, label: 'Виконано')),
             ],
           ),
         ],
@@ -168,15 +186,20 @@ class _TaskCount extends StatelessWidget {
 }
 
 class _SkillsCard extends StatelessWidget {
-  const _SkillsCard({required this.practice});
+  const _SkillsCard({
+    required this.skills,
+    required this.onAdd,
+    required this.onEdit,
+    required this.onDelete,
+  });
 
-  final Practice practice;
+  final List<Skill> skills;
+  final VoidCallback onAdd;
+  final ValueChanged<Skill> onEdit;
+  final ValueChanged<Skill> onDelete;
 
   @override
   Widget build(BuildContext context) {
-    void notReady() =>
-        showInfoSnackBar(context, 'Ця дія буде доступна в наступних версіях.');
-
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,12 +231,12 @@ class _SkillsCard extends StatelessWidget {
               PrimaryButton(
                 label: 'Додати навичку',
                 icon: Icons.add,
-                onPressed: notReady,
+                onPressed: onAdd,
               ),
             ],
           ),
           const SizedBox(height: 16),
-          if (practice.skills.isEmpty)
+          if (skills.isEmpty)
             const Text(
               'У цій практиці ще немає навичок.',
               style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
@@ -221,7 +244,7 @@ class _SkillsCard extends StatelessWidget {
           else
             AppListCard(
               children: [
-                for (final skill in practice.skills)
+                for (final skill in skills)
                   SkillTile(
                     skill: skill,
                     trailing: Row(
@@ -231,14 +254,14 @@ class _SkillsCard extends StatelessWidget {
                           label: 'Редагувати',
                           icon: Icons.edit_outlined,
                           compact: true,
-                          onPressed: notReady,
+                          onPressed: () => onEdit(skill),
                         ),
                         const SizedBox(width: 8),
                         TextLinkButton(
                           label: 'Видалити',
                           icon: Icons.delete_outline,
                           destructive: true,
-                          onPressed: notReady,
+                          onPressed: () => onDelete(skill),
                         ),
                       ],
                     ),

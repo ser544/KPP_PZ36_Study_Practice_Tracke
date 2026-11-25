@@ -29,8 +29,9 @@ class UserProfile {
       lastName: space == -1 ? '' : name.substring(space + 1).trim(),
       email: user.email ?? '',
       // The marker means the user removed the photo (see AuthRepository).
-      photoUrl:
-          user.photoURL == AuthRepository.noPhotoMarker ? null : user.photoURL,
+      photoUrl: user.photoURL == AuthRepository.noPhotoMarker
+          ? null
+          : user.photoURL,
     );
   }
 }

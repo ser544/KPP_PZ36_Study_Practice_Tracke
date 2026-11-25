@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/widgets.dart';
-import '../data/mock_practices.dart';
+import '../data/models/practice.dart';
+import '../data/models/skill.dart';
+import '../state/failure_message.dart';
+import '../state/practices_provider.dart';
+import '../state/skills_provider.dart';
 import 'widgets/practice_overview_tab.dart';
+import 'widgets/practice_scope.dart';
+import 'widgets/practice_tab_bar.dart';
 
+/// Practice page, "Огляд" tab. The other tabs are separate pages
+/// (see [PracticeTabBar]).
 class PracticeDetailsScreen extends StatefulWidget {
   const PracticeDetailsScreen({super.key, required this.practiceId});
 
@@ -16,36 +25,91 @@ class PracticeDetailsScreen extends StatefulWidget {
   State<PracticeDetailsScreen> createState() => _PracticeDetailsScreenState();
 }
 
-class _PracticeDetailsScreenState extends State<PracticeDetailsScreen>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: 3, vsync: this);
+class _PracticeDetailsScreenState extends State<PracticeDetailsScreen> {
+  /// True while the practice is being deleted (a spinner replaces the page).
+  bool _deleting = false;
 
   @override
-  void dispose() {
-    _tabs.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    // Refresh the overview numbers every time the screen is opened.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<PracticesProvider>().loadStats(widget.practiceId);
+      }
+    });
   }
 
-  void _notReady() =>
-      showInfoSnackBar(context, 'Ця дія буде доступна в наступних версіях.');
+  Future<void> _delete(Practice practice) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Видалити практику?',
+      message: 'Практику «${practice.title}» разом із завданнями, записами '
+          'щоденника та навичками буде видалено. Цю дію не можна скасувати.',
+      confirmLabel: 'Видалити',
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    final practices = context.read<PracticesProvider>();
+    final skills = context.read<SkillsProvider>();
+    setState(() => _deleting = true);
+    try {
+      await practices.delete(practice.id);
+      // The skills of the practice were deleted together with it.
+      await skills.load();
+      if (!mounted) return;
+      showInfoSnackBar(context, 'Практику видалено.');
+      context.go(AppRoutes.practices);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _deleting = false);
+      showInfoSnackBar(
+        context,
+        failureMessage(error, fallback: 'Не вдалося видалити практику.'),
+      );
+    }
+  }
+
+  Future<void> _deleteSkill(Skill skill) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Видалити навичку?',
+      message: 'Навичку «${skill.title}» буде видалено. '
+          'Цю дію не можна скасувати.',
+      confirmLabel: 'Видалити',
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    final skills = context.read<SkillsProvider>();
+    try {
+      await skills.delete(skill.id);
+      if (mounted) showInfoSnackBar(context, 'Навичку видалено.');
+    } catch (error) {
+      if (mounted) {
+        showInfoSnackBar(
+          context,
+          failureMessage(error, fallback: 'Не вдалося видалити навичку.'),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final practice = MockData.byId(widget.practiceId);
+    if (_deleting) return const LoadingView();
 
-    if (practice == null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BackLink(
-            label: 'Усі практики',
-            onPressed: () => context.go(AppRoutes.practices),
-          ),
-          const SizedBox(height: 12),
-          const PageHeader(title: 'Практику не знайдено'),
-        ],
-      );
-    }
+    return PracticeScope(
+      practiceId: widget.practiceId,
+      builder: (context, practice) => _buildPage(context, practice),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, Practice practice) {
+    final practices = context.watch<PracticesProvider>();
+    final skills = context.watch<SkillsProvider>().forPractice(practice.id);
+    final stats = practices.statsOf(practice.id);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,14 +127,15 @@ class _PracticeDetailsScreenState extends State<PracticeDetailsScreen>
               SecondaryButton(
                 label: 'Редагувати',
                 icon: Icons.edit_outlined,
-                onPressed: _notReady,
+                onPressed: () =>
+                    context.go(AppRoutes.practiceEditPath(practice.id)),
               ),
               const SizedBox(width: 8),
               TextLinkButton(
                 label: 'Видалити',
                 icon: Icons.delete_outline,
                 destructive: true,
-                onPressed: _notReady,
+                onPressed: () => _delete(practice),
               ),
             ],
           ),
@@ -96,40 +161,25 @@ class _PracticeDetailsScreenState extends State<PracticeDetailsScreen>
           ),
         ),
         const SizedBox(height: 16),
-        TabBar(
-          controller: _tabs,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.textSecondary,
-          indicatorColor: AppColors.primary,
-          dividerColor: AppColors.divider,
-          tabs: const [
-            Tab(text: 'Огляд'),
-            Tab(text: 'Завдання'),
-            Tab(text: 'Щоденник'),
-          ],
-        ),
+        PracticeTabBar(practiceId: practice.id, current: PracticeTab.overview),
         const SizedBox(height: 16),
-        // TabBarView тут не підходить (екран вже у прокрутці), тому вміст
-        // вкладки перемикається за індексом контролера.
-        ListenableBuilder(
-          listenable: _tabs,
-          builder: (context, _) {
-            return switch (_tabs.index) {
-              0 => PracticeOverviewTab(
-                  practice: practice,
-                  onOpenTasks: () => _tabs.animateTo(1),
-                ),
-              1 => const _TabPlaceholder(
-                  text: 'Список завдань буде реалізовано в наступних лабораторних.',
-                ),
-              _ => const _TabPlaceholder(
-                  text: 'Щоденник буде реалізовано в наступних лабораторних.',
-                ),
-            };
-          },
-        ),
+        if (stats == null)
+          const LoadingView()
+        else
+          PracticeOverviewTab(
+            stats: stats,
+            skills: skills,
+            today: practices.today,
+            onOpenTasks: () =>
+                context.go(AppRoutes.practiceTasksPath(practice.id)),
+            onAddSkill: () => context.go(
+              AppRoutes.skillNewPath(practiceId: practice.id),
+            ),
+            onEditSkill: (skill) => context.go(
+              AppRoutes.skillEditPath(skill.id, practiceId: practice.id),
+            ),
+            onDeleteSkill: _deleteSkill,
+          ),
       ],
     );
   }
@@ -156,24 +206,11 @@ class _InfoItem extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+        ),
       ],
-    );
-  }
-}
-
-class _TabPlaceholder extends StatelessWidget {
-  const _TabPlaceholder({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      child: Text(
-        text,
-        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-      ),
     );
   }
 }

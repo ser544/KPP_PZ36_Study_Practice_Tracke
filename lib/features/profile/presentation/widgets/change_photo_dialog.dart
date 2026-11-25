@@ -100,8 +100,9 @@ class _ChangePhotoDialogState extends State<ChangePhotoDialog> {
                   PrimaryButton(
                     label: 'Зберегти фото',
                     onPressed: _changed
-                        ? () => Navigator.of(context)
-                            .pop(PhotoDialogResult(_selected))
+                        ? () =>
+                              Navigator.of(context)
+                                  .pop(PhotoDialogResult(_selected))
                         : null,
                   ),
                 ],

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/validation/validators.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../auth/data/auth_failure.dart';
-import '../../auth/data/auth_repository.dart';
-import '../data/user_profile.dart';
+import '../state/profile_provider.dart';
 
 /// "Edit profile" screen (FR5): only the first and last name can change,
 /// the email is read-only.
@@ -31,8 +31,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   void initState() {
     super.initState();
-    final user = authRepository.currentUser;
-    final profile = user == null ? null : UserProfile.fromUser(user);
+    final profile = context.read<ProfileProvider>().profile;
 
     _firstName = TextEditingController(text: profile?.firstName ?? '');
     _lastName = TextEditingController(text: profile?.lastName ?? '');
@@ -60,10 +59,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     });
 
     try {
-      await authRepository.updateName(
-        firstName: _firstName.text,
-        lastName: _lastName.text,
-      );
+      await context.read<ProfileProvider>().updateName(
+            firstName: _firstName.text,
+            lastName: _lastName.text,
+          );
       if (!mounted) return;
       showInfoSnackBar(context, 'Зміни профілю збережено.');
       context.go(AppRoutes.profile);

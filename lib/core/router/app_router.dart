@@ -4,9 +4,18 @@ import '../../features/auth/data/auth_repository.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
+import '../../features/practices/presentation/diary_entry_screen.dart';
+import '../../features/practices/presentation/diary_screen.dart';
+import '../../features/practices/presentation/diary_form_screen.dart';
 import '../../features/practices/presentation/practice_details_screen.dart';
+import '../../features/practices/presentation/practice_form_screen.dart';
 import '../../features/practices/presentation/practices_list_screen.dart';
+import '../../features/practices/presentation/skill_details_screen.dart';
+import '../../features/practices/presentation/skill_form_screen.dart';
 import '../../features/practices/presentation/skills_screen.dart';
+import '../../features/practices/presentation/task_details_screen.dart';
+import '../../features/practices/presentation/task_form_screen.dart';
+import '../../features/practices/presentation/tasks_screen.dart';
 import '../../features/profile/presentation/change_password_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
@@ -55,6 +64,12 @@ final GoRouter appRouter = GoRouter(
           path: AppRoutes.practices,
           builder: (context, state) => const PracticesListScreen(),
         ),
+        // '/practices/new' must stay above '/practices/:id', otherwise
+        // "new" would be treated as a practice id.
+        GoRoute(
+          path: AppRoutes.practiceNew,
+          builder: (context, state) => const PracticeFormScreen(),
+        ),
         GoRoute(
           path: AppRoutes.practiceDetails,
           builder: (context, state) => PracticeDetailsScreen(
@@ -62,8 +77,88 @@ final GoRouter appRouter = GoRouter(
           ),
         ),
         GoRoute(
+          path: AppRoutes.practiceEdit,
+          builder: (context, state) => PracticeFormScreen(
+            practiceId: state.pathParameters['id']!,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.practiceTasks,
+          builder: (context, state) => PracticeTasksScreen(
+            practiceId: state.pathParameters['id']!,
+          ),
+        ),
+        // '/tasks/new' must stay above '/tasks/:taskId'.
+        GoRoute(
+          path: AppRoutes.practiceTaskNew,
+          builder: (context, state) => TaskFormScreen(
+            practiceId: state.pathParameters['id']!,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.practiceTaskDetails,
+          builder: (context, state) => TaskDetailsScreen(
+            practiceId: state.pathParameters['id']!,
+            taskId: state.pathParameters['taskId']!,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.practiceTaskEdit,
+          builder: (context, state) => TaskFormScreen(
+            practiceId: state.pathParameters['id']!,
+            taskId: state.pathParameters['taskId']!,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.practiceDiary,
+          builder: (context, state) => PracticeDiaryScreen(
+            practiceId: state.pathParameters['id']!,
+          ),
+        ),
+        // '/diary/new' must stay above '/diary/:entryId'.
+        GoRoute(
+          path: AppRoutes.practiceDiaryNew,
+          builder: (context, state) => DiaryFormScreen(
+            practiceId: state.pathParameters['id']!,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.practiceDiaryEntry,
+          builder: (context, state) => DiaryEntryScreen(
+            practiceId: state.pathParameters['id']!,
+            entryId: state.pathParameters['entryId']!,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.practiceDiaryEntryEdit,
+          builder: (context, state) => DiaryFormScreen(
+            practiceId: state.pathParameters['id']!,
+            entryId: state.pathParameters['entryId']!,
+          ),
+        ),
+        GoRoute(
           path: AppRoutes.skills,
           builder: (context, state) => const SkillsScreen(),
+        ),
+        // '/skills/new' must stay above '/skills/:skillId'.
+        GoRoute(
+          path: AppRoutes.skillNew,
+          builder: (context, state) => SkillFormScreen(
+            practiceId: state.uri.queryParameters['practiceId'],
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.skillDetails,
+          builder: (context, state) => SkillDetailsScreen(
+            skillId: state.pathParameters['skillId']!,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.skillEdit,
+          builder: (context, state) => SkillFormScreen(
+            skillId: state.pathParameters['skillId']!,
+            practiceId: state.uri.queryParameters['practiceId'],
+          ),
         ),
         GoRoute(
           path: AppRoutes.profile,

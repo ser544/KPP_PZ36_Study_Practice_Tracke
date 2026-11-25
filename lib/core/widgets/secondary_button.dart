@@ -22,7 +22,10 @@ class SecondaryButton extends StatelessWidget {
         ? OutlinedButton.styleFrom(
             minimumSize: const Size(0, 34),
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+            textStyle: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
           )
         : null;
 

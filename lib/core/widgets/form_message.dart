@@ -12,8 +12,9 @@ class FormMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isError ? AppColors.error : const Color(0xFF2E7D32);
-    final background =
-        isError ? const Color(0xFFFDECEA) : const Color(0xFFE8F5E9);
+    final background = isError
+        ? const Color(0xFFFDECEA)
+        : const Color(0xFFE8F5E9);
 
     return Container(
       width: double.infinity,

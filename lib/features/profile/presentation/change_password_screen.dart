@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/validation/validators.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../auth/data/auth_failure.dart';
-import '../../auth/data/auth_repository.dart';
+import '../../auth/state/auth_provider.dart';
+import '../state/profile_provider.dart';
 
 /// "Change password" screen (FR6). The current password is used to
 /// re-authenticate the user before the new password is saved.
@@ -50,10 +52,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     });
 
     try {
-      await authRepository.changePassword(
-        currentPassword: _current.text,
-        newPassword: _new.text,
-      );
+      await context.read<ProfileProvider>().changePassword(
+            currentPassword: _current.text,
+            newPassword: _new.text,
+          );
       if (!mounted) return;
       showInfoSnackBar(context, 'Пароль змінено.');
       context.go(AppRoutes.profile);
@@ -140,7 +142,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           alignment: Alignment.centerLeft,
                           child: TextLinkButton(
                             label: 'Вийти й увійти знову',
-                            onPressed: authRepository.signOut,
+                            onPressed: () =>
+                                context.read<AuthProvider>().signOut(),
                           ),
                         ),
                       const SizedBox(height: 16),

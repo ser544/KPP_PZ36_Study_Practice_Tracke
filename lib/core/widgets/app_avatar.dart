@@ -35,7 +35,11 @@ class AppAvatar extends StatelessWidget {
   Widget _fallback() {
     return Container(
       color: AppColors.primarySoft,
-      child: Icon(Icons.person, size: size * 0.6, color: AppColors.primaryMuted),
+      child: Icon(
+        Icons.person,
+        size: size * 0.6,
+        color: AppColors.primaryMuted,
+      ),
     );
   }
 }
