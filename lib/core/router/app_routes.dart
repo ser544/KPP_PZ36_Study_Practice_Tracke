@@ -42,14 +42,13 @@ abstract final class AppRoutes {
 
   /// [practiceId] is set when the form is opened from a practice page: the
   /// new skill is linked to that practice and the user returns to it.
-  static String skillNewPath({String? practiceId}) => practiceId == null
-      ? '/skills/new'
-      : '/skills/new?practiceId=$practiceId';
+  static String skillNewPath({String? practiceId}) =>
+      practiceId == null ? '/skills/new' : '/skills/new?practiceId=$practiceId';
   static String skillPath(String id) => '/skills/$id';
   static String skillEditPath(String id, {String? practiceId}) =>
       practiceId == null
-          ? '/skills/$id/edit'
-          : '/skills/$id/edit?practiceId=$practiceId';
+      ? '/skills/$id/edit'
+      : '/skills/$id/edit?practiceId=$practiceId';
 
   // Профіль
   static const profile = '/profile';

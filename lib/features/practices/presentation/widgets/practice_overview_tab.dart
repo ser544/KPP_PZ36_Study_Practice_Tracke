@@ -139,11 +139,17 @@ class _TaskProgressCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(child: _TaskCount(value: stats.todo, label: 'До виконання')),
+              Expanded(
+                child: _TaskCount(value: stats.todo, label: 'До виконання'),
+              ),
               const SizedBox(width: 12),
-              Expanded(child: _TaskCount(value: stats.inProgress, label: 'В процесі')),
+              Expanded(
+                child: _TaskCount(value: stats.inProgress, label: 'В процесі'),
+              ),
               const SizedBox(width: 12),
-              Expanded(child: _TaskCount(value: stats.done, label: 'Виконано')),
+              Expanded(
+                child: _TaskCount(value: stats.done, label: 'Виконано'),
+              ),
             ],
           ),
         ],
@@ -177,7 +183,10 @@ class _TaskCount extends StatelessWidget {
           const SizedBox(width: 10),
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),
@@ -213,7 +222,10 @@ class _SkillsCard extends StatelessWidget {
                   children: [
                     Text(
                       'Навички в цій практиці',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     SizedBox(height: 4),
                     Text(

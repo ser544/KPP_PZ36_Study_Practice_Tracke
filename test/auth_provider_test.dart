@@ -87,16 +87,18 @@ void main() {
       expect(provider.error, 'Акаунт із такою поштою вже існує.');
     });
 
-    test('password recovery sets the "sent" flag until messages are cleared',
-        () async {
-      final ok = await provider.sendPasswordReset('a@b.com');
+    test(
+      'password recovery sets the "sent" flag until messages are cleared',
+      () async {
+        final ok = await provider.sendPasswordReset('a@b.com');
 
-      expect(ok, isTrue);
-      expect(provider.passwordResetSent, isTrue);
+        expect(ok, isTrue);
+        expect(provider.passwordResetSent, isTrue);
 
-      provider.clearMessages();
-      expect(provider.passwordResetSent, isFalse);
-    });
+        provider.clearMessages();
+        expect(provider.passwordResetSent, isFalse);
+      },
+    );
 
     test('sign-out calls the repository and the clean-up callback', () async {
       var cleaned = false;

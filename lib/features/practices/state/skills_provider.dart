@@ -4,9 +4,10 @@ import '../../../core/state/load_status.dart';
 import '../data/models/skill.dart';
 import '../data/practice_repository.dart';
 import 'failure_message.dart';
+import 'saving_state.dart';
 
 /// App state for skills: all skills of the user with create / edit / delete.
-class SkillsProvider extends ChangeNotifier {
+class SkillsProvider extends ChangeNotifier with SavingState {
   SkillsProvider(this._repository);
 
   final PracticeRepository _repository;
@@ -72,6 +73,35 @@ class SkillsProvider extends ChangeNotifier {
   Future<void> delete(String id) async {
     await _repository.deleteSkill(id);
     await _refresh();
+  }
+
+  /// Creates a skill, or updates [existing]. Returns the saved skill, or
+  /// `null` when saving failed (see [saveError]).
+  Future<Skill?> save({
+    Skill? existing,
+    String? practiceId,
+    required String title,
+    required String description,
+  }) {
+    return runSave(
+      () => existing == null
+          ? add(practiceId: practiceId, title: title, description: description)
+          : update(
+              existing.copyWith(
+                title: title.trim(),
+                description: description.trim(),
+              ),
+            ),
+      fallback: 'Не вдалося зберегти навичку. Спробуйте ще раз.',
+    );
+  }
+
+  /// Forgets everything and goes back to "loading" (after sign-out).
+  void clear() {
+    _skills = const [];
+    _error = null;
+    _status = LoadStatus.loading;
+    notifyListeners();
   }
 
   Future<void> _refresh() async {

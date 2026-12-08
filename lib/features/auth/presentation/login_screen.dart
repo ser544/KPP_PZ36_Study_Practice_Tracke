@@ -99,8 +99,9 @@ class _LoginScreenState extends State<LoginScreen> {
               alignment: Alignment.centerRight,
               child: TextLinkButton(
                 label: 'Забули пароль?',
-                onPressed:
-                    loading ? null : () => context.go(AppRoutes.forgotPassword),
+                onPressed: loading
+                    ? null
+                    : () => context.go(AppRoutes.forgotPassword),
               ),
             ),
             if (error != null) ...[
@@ -124,7 +125,9 @@ class _LoginScreenState extends State<LoginScreen> {
             Center(
               child: TextLinkButton(
                 label: 'Створити акаунт',
-                onPressed: loading ? null : () => context.go(AppRoutes.register),
+                onPressed: loading
+                    ? null
+                    : () => context.go(AppRoutes.register),
               ),
             ),
           ],

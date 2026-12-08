@@ -59,8 +59,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     return AuthLayout(
       title: 'Забули пароль?',
-      subtitle:
-          'Введіть електронну пошту. Ми надішлемо посилання для відновлення доступу.',
+      subtitle: 'Введіть електронну пошту. Ми надішлемо посилання для відновлення доступу.',
       child: Form(
         key: _formKey,
         child: Column(
@@ -86,7 +85,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             if (auth.passwordResetSent) ...[
               const FormMessage(
                 isError: false,
-                text: 'Якщо акаунт із такою поштою існує, ми надіслали на неї '
+                text:
+                    'Якщо акаунт із такою поштою існує, ми надіслали на неї '
                     'лист із посиланням для відновлення пароля. '
                     'Перевірте також папку «Спам».',
               ),

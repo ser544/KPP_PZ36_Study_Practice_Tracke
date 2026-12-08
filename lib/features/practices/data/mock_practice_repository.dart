@@ -25,12 +25,12 @@ class MockPracticeRepository implements PracticeRepository {
     this.latency = const Duration(milliseconds: 300),
     DateTime Function()? clock,
     LocalStore? store,
-  })  : _clock = clock ?? DateTime.now,
-        _store = store,
-        _practices = _seedPractices(),
-        _tasks = _seedTasks(),
-        _diary = _seedDiary(),
-        _skills = _seedSkills();
+  }) : _clock = clock ?? DateTime.now,
+       _store = store,
+       _practices = _seedPractices(),
+       _tasks = _seedTasks(),
+       _diary = _seedDiary(),
+       _skills = _seedSkills();
 
   final Duration latency;
   final DateTime Function() _clock;
@@ -67,8 +67,9 @@ class MockPracticeRepository implements PracticeRepository {
     if (raw == null) return;
 
     try {
-      final snapshot =
-          PracticeSnapshot.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      final snapshot = PracticeSnapshot.fromJson(
+        jsonDecode(raw) as Map<String, dynamic>,
+      );
       _practices
         ..clear()
         ..addAll(snapshot.practices);
@@ -159,7 +160,9 @@ class MockPracticeRepository implements PracticeRepository {
     String? excludeId,
   }) {
     if (hours <= 0 || hours > 24) {
-      throw const DataFailure('Кількість годин має бути більшою за 0 і не більшою за 24.');
+      throw const DataFailure(
+        'Кількість годин має бути більшою за 0 і не більшою за 24.',
+      );
     }
     if (!_requirePractice(practiceId).containsDate(date)) {
       throw const DataFailure('Дата запису має бути в межах періоду практики.');
@@ -168,7 +171,9 @@ class MockPracticeRepository implements PracticeRepository {
         .where((e) => e.id != excludeId && daysBetween(e.date, date) == 0)
         .fold<double>(0, (sum, e) => sum + e.hours);
     if (sameDay + hours > 24 + 1e-9) {
-      throw const DataFailure('Сума годин за одну дату не може перевищувати 24.');
+      throw const DataFailure(
+        'Сума годин за одну дату не може перевищувати 24.',
+      );
     }
   }
 
@@ -461,179 +466,179 @@ class MockPracticeRepository implements PracticeRepository {
   // -------------------------------------------------------------- demo data
 
   static List<Practice> _seedPractices() => [
-        Practice(
-          id: '1',
-          title: 'Розробка вебзастосунку',
-          organization: 'SoftServe · Програмна інженерія',
-          startDate: DateTime(2026, 9, 21),
-          endDate: DateTime(2026, 11, 30),
-        ),
-        Practice(
-          id: '2',
-          title: 'Ознайомча практика',
-          organization: 'Кафедра програмного забезпечення',
-          startDate: DateTime(2026, 6, 1),
-          endDate: DateTime(2026, 6, 26),
-        ),
-      ];
+    Practice(
+      id: '1',
+      title: 'Розробка вебзастосунку',
+      organization: 'SoftServe · Програмна інженерія',
+      startDate: DateTime(2026, 9, 21),
+      endDate: DateTime(2026, 11, 30),
+    ),
+    Practice(
+      id: '2',
+      title: 'Ознайомча практика',
+      organization: 'Кафедра програмного забезпечення',
+      startDate: DateTime(2026, 6, 1),
+      endDate: DateTime(2026, 6, 26),
+    ),
+  ];
 
   static List<PracticeTask> _seedTasks() => [
-        const PracticeTask(
-          id: 't1',
-          practiceId: '1',
-          title: 'Ознайомитися з вимогами',
-          description:
-              'Прочитати специфікацію вимог і уточнити основні сценарії '
-              'роботи із застосунком.',
-          status: TaskStatus.done,
-        ),
-        const PracticeTask(
-          id: 't2',
-          practiceId: '1',
-          title: 'Налаштувати Flutter-проєкт',
-          description:
-              'Створити проєкт для вебплатформи, налаштувати структуру '
-              'директорій і підключити навігацію.',
-          status: TaskStatus.done,
-        ),
-        const PracticeTask(
-          id: 't3',
-          practiceId: '1',
-          title: 'Реалізувати форму авторизації',
-          description:
-              'Створити форму входу з полями електронної пошти та пароля. '
-              'Додати загальне повідомлення про помилку авторизації без '
-              'уточнення конкретного поля.\n\n'
-              'Перевірити переходи до реєстрації та відновлення пароля. '
-              'Передбачити повідомлення про необхідність інтернету для '
-              'першого входу та перегляд збережених даних у межах активної '
-              'сесії.',
-          status: TaskStatus.inProgress,
-        ),
-        const PracticeTask(
-          id: 't4',
-          practiceId: '1',
-          title: 'Створити інтерфейс щоденника',
-          description:
-              'Зробити список записів, сторінку запису та форму створення '
-              'й редагування.',
-          status: TaskStatus.inProgress,
-        ),
-        const PracticeTask(
-          id: 't5',
-          practiceId: '1',
-          title: 'Додати облік навичок',
-          description:
-              'Додати перегляд, створення й редагування навичок, '
-              'здобутих під час практики.',
-        ),
-        const PracticeTask(
-          id: 't6',
-          practiceId: '1',
-          title: 'Перевірити збереження даних',
-          description:
-              'Переконатися, що дані зберігаються й відображаються '
-              'після перезапуску застосунку.',
-        ),
-        const PracticeTask(
-          id: 't7',
-          practiceId: '2',
-          title: 'Пройти інструктаж',
-          status: TaskStatus.done,
-        ),
-        const PracticeTask(
-          id: 't8',
-          practiceId: '2',
-          title: 'Ознайомитися з навчальними матеріалами',
-          status: TaskStatus.done,
-        ),
-        const PracticeTask(
-          id: 't9',
-          practiceId: '2',
-          title: 'Налаштувати робоче середовище',
-          status: TaskStatus.done,
-        ),
-        const PracticeTask(
-          id: 't10',
-          practiceId: '2',
-          title: 'Підготувати звіт про практику',
-          status: TaskStatus.done,
-        ),
-      ];
+    const PracticeTask(
+      id: 't1',
+      practiceId: '1',
+      title: 'Ознайомитися з вимогами',
+      description:
+          'Прочитати специфікацію вимог і уточнити основні сценарії '
+          'роботи із застосунком.',
+      status: TaskStatus.done,
+    ),
+    const PracticeTask(
+      id: 't2',
+      practiceId: '1',
+      title: 'Налаштувати Flutter-проєкт',
+      description:
+          'Створити проєкт для вебплатформи, налаштувати структуру '
+          'директорій і підключити навігацію.',
+      status: TaskStatus.done,
+    ),
+    const PracticeTask(
+      id: 't3',
+      practiceId: '1',
+      title: 'Реалізувати форму авторизації',
+      description:
+          'Створити форму входу з полями електронної пошти та пароля. '
+          'Додати загальне повідомлення про помилку авторизації без '
+          'уточнення конкретного поля.\n\n'
+          'Перевірити переходи до реєстрації та відновлення пароля. '
+          'Передбачити повідомлення про необхідність інтернету для '
+          'першого входу та перегляд збережених даних у межах активної '
+          'сесії.',
+      status: TaskStatus.inProgress,
+    ),
+    const PracticeTask(
+      id: 't4',
+      practiceId: '1',
+      title: 'Створити інтерфейс щоденника',
+      description:
+          'Зробити список записів, сторінку запису та форму створення '
+          'й редагування.',
+      status: TaskStatus.inProgress,
+    ),
+    const PracticeTask(
+      id: 't5',
+      practiceId: '1',
+      title: 'Додати облік навичок',
+      description:
+          'Додати перегляд, створення й редагування навичок, '
+          'здобутих під час практики.',
+    ),
+    const PracticeTask(
+      id: 't6',
+      practiceId: '1',
+      title: 'Перевірити збереження даних',
+      description:
+          'Переконатися, що дані зберігаються й відображаються '
+          'після перезапуску застосунку.',
+    ),
+    const PracticeTask(
+      id: 't7',
+      practiceId: '2',
+      title: 'Пройти інструктаж',
+      status: TaskStatus.done,
+    ),
+    const PracticeTask(
+      id: 't8',
+      practiceId: '2',
+      title: 'Ознайомитися з навчальними матеріалами',
+      status: TaskStatus.done,
+    ),
+    const PracticeTask(
+      id: 't9',
+      practiceId: '2',
+      title: 'Налаштувати робоче середовище',
+      status: TaskStatus.done,
+    ),
+    const PracticeTask(
+      id: 't10',
+      practiceId: '2',
+      title: 'Підготувати звіт про практику',
+      status: TaskStatus.done,
+    ),
+  ];
 
   static List<DiaryEntry> _seedDiary() => [
-        DiaryEntry(
-          id: 'd1',
-          practiceId: '1',
-          date: DateTime(2026, 10, 6),
-          hours: 6,
-          text:
-              'Реалізував основну структуру форми авторизації у Flutter: '
-              'поля електронної пошти та пароля, кнопку входу, переходи до '
-              'реєстрації й відновлення доступу.\n\n'
-              'Додав загальне повідомлення про помилку входу та перевірив '
-              'відображення введених значень після невдалої спроби. '
-              'Опрацював стан відсутності мережі та підказку про '
-              'офлайн-перегляд зі збереженою сесією.',
-        ),
-        DiaryEntry(
-          id: 'd2',
-          practiceId: '1',
-          date: DateTime(2026, 10, 5),
-          hours: 7,
-          text:
-              'Налаштував Flutter-проєкт, структуру екранів і спільні '
-              'Material-компоненти. Перевірив запуск вебверсії та '
-              'збереження сесії.',
-        ),
-        DiaryEntry(
-          id: 'd3',
-          practiceId: '1',
-          date: DateTime(2026, 10, 2),
-          hours: 4,
-          text:
-              'Ознайомився з вимогами до застосунку. Уточнив сценарії '
-              'обліку практики, завдань, щоденника та особистих навичок.',
-        ),
-        for (var i = 0; i < 5; i++)
-          DiaryEntry(
-            id: 'd${4 + i}',
-            practiceId: '2',
-            date: DateTime(2026, 6, 1 + i),
-            hours: 8,
-            text: 'Робота за планом ознайомчої практики, день ${i + 1}.',
-          ),
-      ];
+    DiaryEntry(
+      id: 'd1',
+      practiceId: '1',
+      date: DateTime(2026, 10, 6),
+      hours: 6,
+      text:
+          'Реалізував основну структуру форми авторизації у Flutter: '
+          'поля електронної пошти та пароля, кнопку входу, переходи до '
+          'реєстрації й відновлення доступу.\n\n'
+          'Додав загальне повідомлення про помилку входу та перевірив '
+          'відображення введених значень після невдалої спроби. '
+          'Опрацював стан відсутності мережі та підказку про '
+          'офлайн-перегляд зі збереженою сесією.',
+    ),
+    DiaryEntry(
+      id: 'd2',
+      practiceId: '1',
+      date: DateTime(2026, 10, 5),
+      hours: 7,
+      text:
+          'Налаштував Flutter-проєкт, структуру екранів і спільні '
+          'Material-компоненти. Перевірив запуск вебверсії та '
+          'збереження сесії.',
+    ),
+    DiaryEntry(
+      id: 'd3',
+      practiceId: '1',
+      date: DateTime(2026, 10, 2),
+      hours: 4,
+      text:
+          'Ознайомився з вимогами до застосунку. Уточнив сценарії '
+          'обліку практики, завдань, щоденника та особистих навичок.',
+    ),
+    for (var i = 0; i < 5; i++)
+      DiaryEntry(
+        id: 'd${4 + i}',
+        practiceId: '2',
+        date: DateTime(2026, 6, 1 + i),
+        hours: 8,
+        text: 'Робота за планом ознайомчої практики, день ${i + 1}.',
+      ),
+  ];
 
   static List<Skill> _seedSkills() => [
-        const Skill(
-          id: 's1',
-          practiceId: '1',
-          title: 'Flutter та Material-віджети',
-          description:
-              'Створив структуру вебзастосунку у Flutter та спільні '
-              'Material-віджети для форм і навігації. Реалізував поля '
-              'введення, кнопки й повідомлення про помилки на екрані '
-              'авторизації. Навчився узгоджувати компоненти та стани '
-              'в межах єдиної теми.',
-        ),
-        const Skill(
-          id: 's2',
-          practiceId: '1',
-          title: 'Валідація форм',
-          description:
-              'Опрацював перевірку електронної пошти та підтвердження '
-              'пароля. Додав зрозумілі повідомлення про помилки зі '
-              'збереженням введених користувачем значень.',
-        ),
-        const Skill(
-          id: 's3',
-          practiceId: '1',
-          title: 'Робота з вимогами',
-          description:
-              'Проаналізував вимоги до обліку практики, завдань, '
-              'щоденника й навичок. Описав основні сценарії та '
-              'відокремив потрібні можливості від зайвих.',
-        ),
-      ];
+    const Skill(
+      id: 's1',
+      practiceId: '1',
+      title: 'Flutter та Material-віджети',
+      description:
+          'Створив структуру вебзастосунку у Flutter та спільні '
+          'Material-віджети для форм і навігації. Реалізував поля '
+          'введення, кнопки й повідомлення про помилки на екрані '
+          'авторизації. Навчився узгоджувати компоненти та стани '
+          'в межах єдиної теми.',
+    ),
+    const Skill(
+      id: 's2',
+      practiceId: '1',
+      title: 'Валідація форм',
+      description:
+          'Опрацював перевірку електронної пошти та підтвердження '
+          'пароля. Додав зрозумілі повідомлення про помилки зі '
+          'збереженням введених користувачем значень.',
+    ),
+    const Skill(
+      id: 's3',
+      practiceId: '1',
+      title: 'Робота з вимогами',
+      description:
+          'Проаналізував вимоги до обліку практики, завдань, '
+          'щоденника й навичок. Описав основні сценарії та '
+          'відокремив потрібні можливості від зайвих.',
+    ),
+  ];
 }

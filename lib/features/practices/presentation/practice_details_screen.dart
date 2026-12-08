@@ -44,7 +44,8 @@ class _PracticeDetailsScreenState extends State<PracticeDetailsScreen> {
     final confirmed = await showConfirmDialog(
       context,
       title: 'Видалити практику?',
-      message: 'Практику «${practice.title}» разом із завданнями, записами '
+      message:
+          'Практику «${practice.title}» разом із завданнями, записами '
           'щоденника та навичками буде видалено. Цю дію не можна скасувати.',
       confirmLabel: 'Видалити',
       destructive: true,
@@ -75,7 +76,8 @@ class _PracticeDetailsScreenState extends State<PracticeDetailsScreen> {
     final confirmed = await showConfirmDialog(
       context,
       title: 'Видалити навичку?',
-      message: 'Навичку «${skill.title}» буде видалено. '
+      message:
+          'Навичку «${skill.title}» буде видалено. '
           'Цю дію не можна скасувати.',
       confirmLabel: 'Видалити',
       destructive: true,
@@ -172,9 +174,8 @@ class _PracticeDetailsScreenState extends State<PracticeDetailsScreen> {
             today: practices.today,
             onOpenTasks: () =>
                 context.go(AppRoutes.practiceTasksPath(practice.id)),
-            onAddSkill: () => context.go(
-              AppRoutes.skillNewPath(practiceId: practice.id),
-            ),
+            onAddSkill: () =>
+                context.go(AppRoutes.skillNewPath(practiceId: practice.id)),
             onEditSkill: (skill) => context.go(
               AppRoutes.skillEditPath(skill.id, practiceId: practice.id),
             ),

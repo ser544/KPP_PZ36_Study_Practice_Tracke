@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../auth/data/auth_failure.dart';
 import '../../auth/state/auth_provider.dart';
+import '../data/storage_failure.dart';
 import '../state/profile_provider.dart';
 import 'widgets/change_photo_dialog.dart';
 
@@ -29,18 +30,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (result == null || !mounted) return;
 
     final profile = context.read<ProfileProvider>();
+    final file = result.file;
     setState(() => _savingPhoto = true);
     try {
-      await profile.updatePhoto(result.url);
-      if (mounted) showInfoSnackBar(context, 'Фото профілю оновлено.');
-    } catch (error) {
+      if (file == null) {
+        await profile.removePhoto();
+      } else {
+        await profile.uploadPhoto(
+          bytes: file.bytes,
+          fileName: file.fileName,
+          contentType: file.contentType,
+        );
+      }
       if (mounted) {
         showInfoSnackBar(
           context,
-          error is AuthFailure
-              ? error.message
-              : 'Не вдалося оновити фото. Спробуйте ще раз.',
+          file == null ? 'Фото профілю видалено.' : 'Фото профілю оновлено.',
         );
+      }
+    } catch (error) {
+      if (mounted) {
+        showInfoSnackBar(context, switch (error) {
+          AuthFailure(:final message) => message,
+          StorageFailure(:final message) => message,
+          _ => 'Не вдалося оновити фото. Спробуйте ще раз.',
+        });
       }
     } finally {
       if (mounted) setState(() => _savingPhoto = false);
@@ -51,7 +65,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirmed = await showConfirmDialog(
       context,
       title: 'Вийти з акаунта?',
-      message: 'Збережену сесію та локальні дані на цьому пристрої буде '
+      message:
+          'Збережену сесію та локальні дані на цьому пристрої буде '
           'очищено. Для нового входу потрібен інтернет.',
       confirmLabel: 'Вийти',
       destructive: true,
@@ -64,8 +79,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final profile = context.watch<ProfileProvider>().profile;
+    final provider = context.watch<ProfileProvider>();
+    final profile = provider.profile;
     if (profile == null) return const SizedBox.shrink();
+
+    final progress = provider.uploadProgress;
+    final photoLabel = !_savingPhoto
+        ? 'Змінити фото'
+        : progress == null
+        ? 'Збереження…'
+        : 'Завантаження ${(progress * 100).round()}%';
 
     return Align(
       alignment: Alignment.topLeft,
@@ -114,8 +137,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                           const SizedBox(height: 4),
                           TextLinkButton(
-                            label:
-                                _savingPhoto ? 'Збереження…' : 'Змінити фото',
+                            label: photoLabel,
                             icon: Icons.image_outlined,
                             onPressed: _savingPhoto
                                 ? null

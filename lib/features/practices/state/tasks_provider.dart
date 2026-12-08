@@ -4,10 +4,11 @@ import '../../../core/state/load_status.dart';
 import '../data/models/practice_task.dart';
 import '../data/practice_repository.dart';
 import 'failure_message.dart';
+import 'saving_state.dart';
 
 /// App state for tasks. Tasks are kept per practice, so every practice has
 /// its own list, loading status and error.
-class TasksProvider extends ChangeNotifier {
+class TasksProvider extends ChangeNotifier with SavingState {
   TasksProvider(this._repository, {this.onChanged});
 
   final PracticeRepository _repository;
@@ -83,6 +84,34 @@ class TasksProvider extends ChangeNotifier {
   Future<void> delete(PracticeTask task) async {
     await _repository.deleteTask(task.id);
     await _refresh(task.practiceId);
+  }
+
+  /// Creates a task, or updates [existing]. Returns the saved task, or
+  /// `null` when saving failed (see [saveError]).
+  Future<PracticeTask?> save({
+    PracticeTask? existing,
+    required String practiceId,
+    required String title,
+    required String description,
+    required TaskStatus status,
+  }) {
+    return runSave(
+      () => existing == null
+          ? add(
+              practiceId: practiceId,
+              title: title,
+              description: description,
+              status: status,
+            )
+          : update(
+              existing.copyWith(
+                title: title.trim(),
+                description: description.trim(),
+                status: status,
+              ),
+            ),
+      fallback: 'Не вдалося зберегти завдання. Спробуйте ще раз.',
+    );
   }
 
   /// Forgets everything (after sign-out).

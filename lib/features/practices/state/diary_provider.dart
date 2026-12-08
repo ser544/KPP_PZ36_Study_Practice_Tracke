@@ -4,12 +4,13 @@ import '../../../core/state/load_status.dart';
 import '../data/models/diary_entry.dart';
 import '../data/practice_repository.dart';
 import 'failure_message.dart';
+import 'saving_state.dart';
 
 /// App state for diary entries, kept per practice (newest entry first).
 ///
 /// Operations that change data throw the repository error (`DataFailure`,
 /// for example "more than 24 hours per day") so that the form can show it.
-class DiaryProvider extends ChangeNotifier {
+class DiaryProvider extends ChangeNotifier with SavingState {
   DiaryProvider(this._repository, {this.onChanged});
 
   final PracticeRepository _repository;
@@ -89,6 +90,26 @@ class DiaryProvider extends ChangeNotifier {
   Future<void> delete(DiaryEntry entry) async {
     await _repository.deleteDiaryEntry(entry.id);
     await _refresh(entry.practiceId);
+  }
+
+  /// Creates an entry, or updates [existing]. Returns the saved entry, or
+  /// `null` when saving failed (see [saveError]), for example when the day
+  /// would get more than 24 hours.
+  Future<DiaryEntry?> save({
+    DiaryEntry? existing,
+    required String practiceId,
+    required DateTime date,
+    required double hours,
+    required String text,
+  }) {
+    return runSave(
+      () => existing == null
+          ? add(practiceId: practiceId, date: date, hours: hours, text: text)
+          : update(
+              existing.copyWith(date: date, hours: hours, text: text.trim()),
+            ),
+      fallback: 'Не вдалося зберегти запис. Спробуйте ще раз.',
+    );
   }
 
   /// Forgets everything (after sign-out).

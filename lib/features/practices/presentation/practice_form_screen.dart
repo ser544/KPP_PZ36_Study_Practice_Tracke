@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/forms/unsaved_changes.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/state/load_status.dart';
 import '../../../core/theme/app_colors.dart';
@@ -9,7 +10,6 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/validation/validators.dart';
 import '../../../core/widgets/widgets.dart';
 import '../data/models/practice.dart';
-import '../state/failure_message.dart';
 import '../state/practices_provider.dart';
 
 /// Create (`practiceId == null`) or edit a practice.
@@ -81,10 +81,32 @@ class _PracticeFormState extends State<_PracticeForm> {
   );
 
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
-  bool _loading = false;
-  String? _error;
+
+  /// The state of saving lives in the provider.
+  bool get _loading => context.watch<PracticesProvider>().isSaving;
+  String? get _error => context.watch<PracticesProvider>().saveError;
+
+  /// Set right before the form closes after a successful save, so that the
+  /// router does not ask about unsaved changes.
+  bool _saved = false;
+  late final String _initialSnapshot;
+
+  String _snapshot() =>
+      [_title.text, _organization.text, _start.text, _end.text].join('\u241F');
+
+  bool _hasChanges() => !_saved && _snapshot() != _initialSnapshot;
 
   bool get _isEdit => widget.initial != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialSnapshot = _snapshot();
+    UnsavedChanges.register(_hasChanges);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<PracticesProvider>().clearSaveError();
+    });
+  }
 
   @override
   void dispose() {
@@ -92,6 +114,7 @@ class _PracticeFormState extends State<_PracticeForm> {
     _organization.dispose();
     _start.dispose();
     _end.dispose();
+    UnsavedChanges.unregister(_hasChanges);
     super.dispose();
   }
 
@@ -105,7 +128,7 @@ class _PracticeFormState extends State<_PracticeForm> {
   }
 
   Future<void> _submit() async {
-    if (_loading) return;
+    final practices = context.read<PracticesProvider>();
 
     if (!_formKey.currentState!.validate()) {
       setState(() => _autovalidate = AutovalidateMode.always);
@@ -113,50 +136,18 @@ class _PracticeFormState extends State<_PracticeForm> {
     }
 
     // The validators guarantee that both dates can be parsed.
-    final startDate = parseDate(_start.text)!;
-    final endDate = parseDate(_end.text)!;
-    final practices = context.read<PracticesProvider>();
-    final initial = widget.initial;
+    final saved = await practices.save(
+      existing: widget.initial,
+      title: _title.text,
+      organization: _organization.text,
+      startDate: parseDate(_start.text)!,
+      endDate: parseDate(_end.text)!,
+    );
+    if (saved == null || !mounted) return;
 
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-
-    try {
-      final Practice saved;
-      if (initial == null) {
-        saved = await practices.add(
-          title: _title.text,
-          organization: _organization.text,
-          startDate: startDate,
-          endDate: endDate,
-        );
-      } else {
-        saved = await practices.update(
-          initial.copyWith(
-            title: _title.text.trim(),
-            organization: _organization.text.trim(),
-            startDate: startDate,
-            endDate: endDate,
-          ),
-        );
-      }
-      if (!mounted) return;
-      showInfoSnackBar(context, 'Практику збережено.');
-      context.go(AppRoutes.practiceDetailsPath(saved.id));
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          _error = failureMessage(
-            error,
-            fallback: 'Не вдалося зберегти практику. Спробуйте ще раз.',
-          );
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
+    _saved = true;
+    showInfoSnackBar(context, 'Практику збережено.');
+    context.go(AppRoutes.practiceDetailsPath(saved.id));
   }
 
   @override

@@ -44,7 +44,8 @@ class _PracticeDiaryScreenState extends State<PracticeDiaryScreen> {
           backLabel: 'Огляд практики',
           onBack: () => context.go(AppRoutes.practiceDetailsPath(practice.id)),
           title: 'Щоденник',
-          subtitle: 'Записуйте виконану роботу та витрачений час. '
+          subtitle:
+              'Записуйте виконану роботу та витрачений час. '
               'Найновіші записи — першими.',
           action: PrimaryButton(
             label: 'Додати запис',
@@ -65,7 +66,8 @@ class _PracticeDiaryScreenState extends State<PracticeDiaryScreen> {
         if (status == LoadStatus.loading) return const LoadingView();
         if (status == LoadStatus.error) {
           return ErrorView(
-            message: provider.errorOf(practice.id) ??
+            message:
+                provider.errorOf(practice.id) ??
                 'Не вдалося завантажити щоденник.',
             onRetry: () => provider.load(practice.id),
           );

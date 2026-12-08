@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/forms/unsaved_changes.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/state/load_status.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/validation/validators.dart';
 import '../../../core/widgets/widgets.dart';
 import '../data/models/skill.dart';
-import '../state/failure_message.dart';
 import '../state/skills_provider.dart';
 
 /// Create (`skillId == null`) or edit a skill.
@@ -68,22 +68,46 @@ class _SkillForm extends StatefulWidget {
 class _SkillFormState extends State<_SkillForm> {
   final _formKey = GlobalKey<FormState>();
 
-  late final TextEditingController _title =
-      TextEditingController(text: widget.initial?.title);
-  late final TextEditingController _description =
-      TextEditingController(text: widget.initial?.description);
+  late final TextEditingController _title = TextEditingController(
+    text: widget.initial?.title,
+  );
+  late final TextEditingController _description = TextEditingController(
+    text: widget.initial?.description,
+  );
 
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
-  bool _loading = false;
-  String? _error;
+
+  /// The state of saving lives in the provider.
+  bool get _loading => context.watch<SkillsProvider>().isSaving;
+  String? get _error => context.watch<SkillsProvider>().saveError;
+
+  /// Set right before the form closes after a successful save, so that the
+  /// router does not ask about unsaved changes.
+  bool _saved = false;
+  late final String _initialSnapshot;
+
+  String _snapshot() => [_title.text, _description.text].join('\u241F');
+
+  bool _hasChanges() => !_saved && _snapshot() != _initialSnapshot;
 
   bool get _isEdit => widget.initial != null;
   bool get _fromPractice => widget.practiceId != null;
 
   @override
+  void initState() {
+    super.initState();
+    _initialSnapshot = _snapshot();
+    UnsavedChanges.register(_hasChanges);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<SkillsProvider>().clearSaveError();
+    });
+  }
+
+  @override
   void dispose() {
     _title.dispose();
     _description.dispose();
+    UnsavedChanges.unregister(_hasChanges);
     super.dispose();
   }
 
@@ -93,57 +117,28 @@ class _SkillFormState extends State<_SkillForm> {
     if (practiceId != null) return AppRoutes.practiceDetailsPath(practiceId);
 
     final initial = widget.initial;
-    return initial == null
-        ? AppRoutes.skills
-        : AppRoutes.skillPath(initial.id);
+    return initial == null ? AppRoutes.skills : AppRoutes.skillPath(initial.id);
   }
 
   Future<void> _submit() async {
-    if (_loading) return;
+    final skills = context.read<SkillsProvider>();
 
     if (!_formKey.currentState!.validate()) {
       setState(() => _autovalidate = AutovalidateMode.always);
       return;
     }
 
-    final skills = context.read<SkillsProvider>();
-    final initial = widget.initial;
+    final saved = await skills.save(
+      existing: widget.initial,
+      practiceId: widget.practiceId,
+      title: _title.text,
+      description: _description.text,
+    );
+    if (saved == null || !mounted) return;
 
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-
-    try {
-      if (initial == null) {
-        await skills.add(
-          practiceId: widget.practiceId,
-          title: _title.text,
-          description: _description.text,
-        );
-      } else {
-        await skills.update(
-          initial.copyWith(
-            title: _title.text.trim(),
-            description: _description.text.trim(),
-          ),
-        );
-      }
-      if (!mounted) return;
-      showInfoSnackBar(context, 'Навичку збережено.');
-      context.go(_returnPath());
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          _error = failureMessage(
-            error,
-            fallback: 'Не вдалося зберегти навичку. Спробуйте ще раз.',
-          );
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
+    _saved = true;
+    showInfoSnackBar(context, 'Навичку збережено.');
+    context.go(_returnPath());
   }
 
   @override
@@ -220,8 +215,9 @@ class _SkillFormState extends State<_SkillForm> {
                       const SizedBox(width: 12),
                       TextLinkButton(
                         label: 'Скасувати',
-                        onPressed:
-                            _loading ? null : () => context.go(_returnPath()),
+                        onPressed: _loading
+                            ? null
+                            : () => context.go(_returnPath()),
                       ),
                     ],
                   ),

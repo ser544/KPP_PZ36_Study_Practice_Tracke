@@ -29,7 +29,8 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
     final confirmed = await showConfirmDialog(
       context,
       title: 'Видалити навичку?',
-      message: 'Навичку «${skill.title}» буде видалено. '
+      message:
+          'Навичку «${skill.title}» буде видалено. '
           'Цю дію не можна скасувати.',
       confirmLabel: 'Видалити',
       destructive: true,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/forms/unsaved_changes.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/state/load_status.dart';
 import '../../../core/theme/app_colors.dart';
@@ -12,7 +13,6 @@ import '../../../core/widgets/widgets.dart';
 import '../data/models/diary_entry.dart';
 import '../data/models/practice.dart';
 import '../state/diary_provider.dart';
-import '../state/failure_message.dart';
 import '../state/practices_provider.dart';
 import 'widgets/practice_scope.dart';
 import 'widgets/practice_section_layout.dart';
@@ -69,7 +69,8 @@ class _DiaryFormScreenState extends State<DiaryFormScreen> {
               const LoadingView()
             else if (status == LoadStatus.error)
               ErrorView(
-                message: diary.errorOf(practice.id) ??
+                message:
+                    diary.errorOf(practice.id) ??
                     'Не вдалося завантажити щоденник.',
                 onRetry: () => diary.load(practice.id),
               )
@@ -103,8 +104,19 @@ class _DiaryFormState extends State<_DiaryForm> {
   late final TextEditingController _text;
 
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
-  bool _loading = false;
-  String? _error;
+
+  /// The state of saving lives in the provider.
+  bool get _loading => context.watch<DiaryProvider>().isSaving;
+  String? get _error => context.watch<DiaryProvider>().saveError;
+
+  /// Set right before the form closes after a successful save, so that the
+  /// router does not ask about unsaved changes.
+  bool _saved = false;
+  late final String _initialSnapshot;
+
+  String _snapshot() => [_date.text, _hours.text, _text.text].join('\u241F');
+
+  bool _hasChanges() => !_saved && _snapshot() != _initialSnapshot;
 
   bool get _isEdit => widget.initial != null;
 
@@ -126,6 +138,11 @@ class _DiaryFormState extends State<_DiaryForm> {
       text: initial == null ? '' : hoursToInput(initial.hours),
     );
     _text = TextEditingController(text: initial?.text);
+    _initialSnapshot = _snapshot();
+    UnsavedChanges.register(_hasChanges);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<DiaryProvider>().clearSaveError();
+    });
   }
 
   @override
@@ -133,6 +150,7 @@ class _DiaryFormState extends State<_DiaryForm> {
     _date.dispose();
     _hours.dispose();
     _text.dispose();
+    UnsavedChanges.unregister(_hasChanges);
     super.dispose();
   }
 
@@ -147,7 +165,7 @@ class _DiaryFormState extends State<_DiaryForm> {
   }
 
   Future<void> _submit() async {
-    if (_loading) return;
+    final diary = context.read<DiaryProvider>();
 
     if (!_formKey.currentState!.validate()) {
       setState(() => _autovalidate = AutovalidateMode.always);
@@ -155,49 +173,24 @@ class _DiaryFormState extends State<_DiaryForm> {
     }
 
     // The validators guarantee that both values can be parsed.
-    final date = parseDate(_date.text)!;
-    final hours = parseHours(_hours.text)!;
-    final diary = context.read<DiaryProvider>();
     final initial = widget.initial;
     final practiceId = widget.practice.id;
+    final saved = await diary.save(
+      existing: initial,
+      practiceId: practiceId,
+      date: parseDate(_date.text)!,
+      hours: parseHours(_hours.text)!,
+      text: _text.text,
+    );
+    if (saved == null || !mounted) return;
 
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-
-    try {
-      if (initial == null) {
-        await diary.add(
-          practiceId: practiceId,
-          date: date,
-          hours: hours,
-          text: _text.text,
-        );
-      } else {
-        await diary.update(
-          initial.copyWith(date: date, hours: hours, text: _text.text.trim()),
-        );
-      }
-      if (!mounted) return;
-      showInfoSnackBar(context, 'Запис збережено.');
-      context.go(
-        initial == null
-            ? AppRoutes.practiceDiaryPath(practiceId)
-            : AppRoutes.practiceDiaryEntryPath(practiceId, initial.id),
-      );
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          _error = failureMessage(
-            error,
-            fallback: 'Не вдалося зберегти запис. Спробуйте ще раз.',
-          );
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
+    _saved = true;
+    showInfoSnackBar(context, 'Запис збережено.');
+    context.go(
+      initial == null
+          ? AppRoutes.practiceDiaryPath(practiceId)
+          : AppRoutes.practiceDiaryEntryPath(practiceId, initial.id),
+    );
   }
 
   @override
@@ -256,8 +249,9 @@ class _DiaryFormState extends State<_DiaryForm> {
                     controller: _hours,
                     enabled: !_loading,
                     helperText: 'Число більше 0. Не більше 24 год за добу.',
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     textInputAction: TextInputAction.next,
                     autovalidateMode: _autovalidate,
                     validator: Validators.hours,

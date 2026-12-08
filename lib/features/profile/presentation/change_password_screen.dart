@@ -53,9 +53,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
     try {
       await context.read<ProfileProvider>().changePassword(
-            currentPassword: _current.text,
-            newPassword: _new.text,
-          );
+        currentPassword: _current.text,
+        newPassword: _new.text,
+      );
       if (!mounted) return;
       showInfoSnackBar(context, 'Пароль змінено.');
       context.go(AppRoutes.profile);
@@ -122,8 +122,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       textInputAction: TextInputAction.done,
                       enabled: !_loading,
                       autovalidateMode: _autovalidate,
-                      validator:
-                          Validators.confirmPassword(() => _new.text),
+                      validator: Validators.confirmPassword(() => _new.text),
                       onSubmitted: (_) => _submit(),
                     ),
                     const SizedBox(height: 12),

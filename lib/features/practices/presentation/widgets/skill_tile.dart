@@ -6,12 +6,7 @@ import '../../data/models/skill.dart';
 
 /// One skill row. With [onTap] the whole row is clickable.
 class SkillTile extends StatelessWidget {
-  const SkillTile({
-    super.key,
-    required this.skill,
-    this.trailing,
-    this.onTap,
-  });
+  const SkillTile({super.key, required this.skill, this.trailing, this.onTap});
 
   final Skill skill;
   final Widget? trailing;

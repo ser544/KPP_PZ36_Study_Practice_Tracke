@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/forms/unsaved_changes.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/state/load_status.dart';
 import '../../../core/theme/app_colors.dart';
@@ -9,7 +10,6 @@ import '../../../core/validation/validators.dart';
 import '../../../core/widgets/widgets.dart';
 import '../data/models/practice.dart';
 import '../data/models/practice_task.dart';
-import '../state/failure_message.dart';
 import '../state/tasks_provider.dart';
 import 'widgets/practice_scope.dart';
 import 'widgets/practice_section_layout.dart';
@@ -67,7 +67,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               const LoadingView()
             else if (status == LoadStatus.error)
               ErrorView(
-                message: tasks.errorOf(practice.id) ??
+                message:
+                    tasks.errorOf(practice.id) ??
                     'Не вдалося завантажити завдання.',
                 onRetry: () => tasks.load(practice.id),
               )
@@ -95,22 +96,47 @@ class _TaskForm extends StatefulWidget {
 class _TaskFormState extends State<_TaskForm> {
   final _formKey = GlobalKey<FormState>();
 
-  late final TextEditingController _title =
-      TextEditingController(text: widget.initial?.title);
-  late final TextEditingController _description =
-      TextEditingController(text: widget.initial?.description);
+  late final TextEditingController _title = TextEditingController(
+    text: widget.initial?.title,
+  );
+  late final TextEditingController _description = TextEditingController(
+    text: widget.initial?.description,
+  );
   late TaskStatus _status = widget.initial?.status ?? TaskStatus.todo;
 
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
-  bool _loading = false;
-  String? _error;
+
+  /// The state of saving lives in the provider.
+  bool get _loading => context.watch<TasksProvider>().isSaving;
+  String? get _error => context.watch<TasksProvider>().saveError;
+
+  /// Set right before the form closes after a successful save, so that the
+  /// router does not ask about unsaved changes.
+  bool _saved = false;
+  late final String _initialSnapshot;
+
+  String _snapshot() =>
+      [_title.text, _description.text, _status.name].join('\u241F');
+
+  bool _hasChanges() => !_saved && _snapshot() != _initialSnapshot;
 
   bool get _isEdit => widget.initial != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialSnapshot = _snapshot();
+    UnsavedChanges.register(_hasChanges);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<TasksProvider>().clearSaveError();
+    });
+  }
 
   @override
   void dispose() {
     _title.dispose();
     _description.dispose();
+    UnsavedChanges.unregister(_hasChanges);
     super.dispose();
   }
 
@@ -124,58 +150,31 @@ class _TaskFormState extends State<_TaskForm> {
   }
 
   Future<void> _submit() async {
-    if (_loading) return;
+    final tasks = context.read<TasksProvider>();
 
     if (!_formKey.currentState!.validate()) {
       setState(() => _autovalidate = AutovalidateMode.always);
       return;
     }
 
-    final tasks = context.read<TasksProvider>();
     final initial = widget.initial;
     final practiceId = widget.practice.id;
+    final saved = await tasks.save(
+      existing: initial,
+      practiceId: practiceId,
+      title: _title.text,
+      description: _description.text,
+      status: _status,
+    );
+    if (saved == null || !mounted) return;
 
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-
-    try {
-      if (initial == null) {
-        await tasks.add(
-          practiceId: practiceId,
-          title: _title.text,
-          description: _description.text,
-          status: _status,
-        );
-      } else {
-        await tasks.update(
-          initial.copyWith(
-            title: _title.text.trim(),
-            description: _description.text.trim(),
-            status: _status,
-          ),
-        );
-      }
-      if (!mounted) return;
-      showInfoSnackBar(context, 'Завдання збережено.');
-      context.go(
-        initial == null
-            ? AppRoutes.practiceTasksPath(practiceId)
-            : AppRoutes.practiceTaskPath(practiceId, initial.id),
-      );
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          _error = failureMessage(
-            error,
-            fallback: 'Не вдалося зберегти завдання. Спробуйте ще раз.',
-          );
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
+    _saved = true;
+    showInfoSnackBar(context, 'Завдання збережено.');
+    context.go(
+      initial == null
+          ? AppRoutes.practiceTasksPath(practiceId)
+          : AppRoutes.practiceTaskPath(practiceId, initial.id),
+    );
   }
 
   @override

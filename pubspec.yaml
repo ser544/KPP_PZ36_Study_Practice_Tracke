@@ -21,12 +21,16 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   shared_preferences: ^2.5.6
+  cloud_firestore: ^7.2.0
+  image_picker: ^1.2.4
+  dio: ^5.11.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
   flutter_lints: ^6.0.0
+  fake_cloud_firestore: ^4.5.0
 
 flutter:
   uses-material-design: true

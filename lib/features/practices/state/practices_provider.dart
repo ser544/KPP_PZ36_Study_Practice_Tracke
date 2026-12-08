@@ -5,6 +5,7 @@ import '../data/models/practice.dart';
 import '../data/practice_repository.dart';
 import '../data/practice_stats.dart';
 import 'failure_message.dart';
+import 'saving_state.dart';
 
 /// App state for practices: the list, its loading status, overview stats
 /// and create / edit / delete operations.
@@ -12,7 +13,7 @@ import 'failure_message.dart';
 /// Screens read it with `context.watch` or `Consumer` and call its methods
 /// with `context.read`. The methods that change data throw the repository
 /// error (`DataFailure`) so that a form can show its message.
-class PracticesProvider extends ChangeNotifier {
+class PracticesProvider extends ChangeNotifier with SavingState {
   PracticesProvider(this._repository);
 
   final PracticeRepository _repository;
@@ -103,6 +104,44 @@ class PracticesProvider extends ChangeNotifier {
   Future<void> reset() async {
     _stats.clear();
     await load();
+  }
+
+  /// Creates a practice, or updates [existing]. Returns the saved practice,
+  /// or `null` when saving failed (see [saveError]).
+  Future<Practice?> save({
+    Practice? existing,
+    required String title,
+    required String organization,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) {
+    return runSave(
+      () => existing == null
+          ? add(
+              title: title,
+              organization: organization,
+              startDate: startDate,
+              endDate: endDate,
+            )
+          : update(
+              existing.copyWith(
+                title: title.trim(),
+                organization: organization.trim(),
+                startDate: startDate,
+                endDate: endDate,
+              ),
+            ),
+      fallback: 'Не вдалося зберегти практику. Спробуйте ще раз.',
+    );
+  }
+
+  /// Forgets everything and goes back to "loading" (after sign-out).
+  void clear() {
+    _stats.clear();
+    _practices = const [];
+    _error = null;
+    _status = LoadStatus.loading;
+    notifyListeners();
   }
 
   Future<void> _refreshList() async {

@@ -68,7 +68,8 @@ class _PracticeTasksScreenState extends State<PracticeTasksScreen> {
         if (status == LoadStatus.loading) return const LoadingView();
         if (status == LoadStatus.error) {
           return ErrorView(
-            message: provider.errorOf(practice.id) ??
+            message:
+                provider.errorOf(practice.id) ??
                 'Не вдалося завантажити завдання.',
             onRetry: () => provider.load(practice.id),
           );

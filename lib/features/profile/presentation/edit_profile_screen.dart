@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/forms/unsaved_changes.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/validation/validators.dart';
@@ -26,6 +27,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   bool _loading = false;
   String? _error;
+
+  /// Set right before the form closes after a successful save, so that the
+  /// router does not ask about unsaved changes.
+  bool _saved = false;
+  late final String _initialSnapshot;
+
+  String _snapshot() => [_firstName.text, _lastName.text].join('\u241F');
+
+  bool _hasChanges() => !_saved && _snapshot() != _initialSnapshot;
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
 
   @override
@@ -36,6 +46,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _firstName = TextEditingController(text: profile?.firstName ?? '');
     _lastName = TextEditingController(text: profile?.lastName ?? '');
     _email = TextEditingController(text: profile?.email ?? '');
+
+    _initialSnapshot = _snapshot();
+    UnsavedChanges.register(_hasChanges);
   }
 
   @override
@@ -43,6 +56,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _firstName.dispose();
     _lastName.dispose();
     _email.dispose();
+    UnsavedChanges.unregister(_hasChanges);
     super.dispose();
   }
 
@@ -60,10 +74,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     try {
       await context.read<ProfileProvider>().updateName(
-            firstName: _firstName.text,
-            lastName: _lastName.text,
-          );
+        firstName: _firstName.text,
+        lastName: _lastName.text,
+      );
       if (!mounted) return;
+      _saved = true;
       showInfoSnackBar(context, 'Зміни профілю збережено.');
       context.go(AppRoutes.profile);
     } on AuthFailure catch (e) {
@@ -119,8 +134,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             textInputAction: TextInputAction.done,
                             enabled: !_loading,
                             autovalidateMode: _autovalidate,
-                            validator:
-                                Validators.personName('Введіть прізвище'),
+                            validator: Validators.personName(
+                              'Введіть прізвище',
+                            ),
                             onSubmitted: (_) => _submit(),
                           ),
                         ),
