@@ -10,6 +10,8 @@ import '../../auth/state/auth_provider.dart';
 import '../data/storage_failure.dart';
 import '../state/profile_provider.dart';
 import 'widgets/change_photo_dialog.dart';
+import '../../../core/config/app_config.dart';
+import '../../../core/dev/sentry_test_button.dart';
 
 /// "My profile" screen (FR4, FR22). The data comes from [ProfileProvider].
 class ProfileScreen extends StatefulWidget {
@@ -183,12 +185,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         onPressed: _logout,
                       ),
                       const SizedBox(width: 12),
-                      // Для звіту Sentry: додайте імпорт
-                      // '../../../core/dev/sentry_test_button.dart'
-                      // і розкоментуйте кнопку:
-                      // const SentryTestButton(),
                     ],
                   ),
+                  if (AppConfig.enableTestTools) ...[
+                    const SizedBox(height: 12),
+                    const SentryTestButton(),
+                  ],
                   const SizedBox(height: 12),
                   const Text(
                     'Вихід очищає збережену сесію та локальні дані на цьому пристрої.',

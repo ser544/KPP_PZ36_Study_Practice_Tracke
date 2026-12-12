@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
+import 'core/config/app_config.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/auth_repository.dart';
@@ -81,14 +82,25 @@ class _PracticeTrackerAppState extends State<PracticeTrackerApp> {
       ],
       child: SessionDataSync(
         child: MaterialApp.router(
-          title: 'Трекер навчальної практики',
+          title: AppConfig.appName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
-          // Ukrainian texts in system widgets such as the date picker.
           locale: const Locale('uk'),
           supportedLocales: const [Locale('uk')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           routerConfig: appRouter,
+
+          builder: (context, child) {
+            if (AppConfig.isDevelopment) {
+              return Banner(
+                message: 'DEV',
+                location: BannerLocation.topEnd,
+                color: Colors.orange,
+                child: child ?? const SizedBox.shrink(),
+              );
+            }
+            return child ?? const SizedBox.shrink();
+          },
         ),
       ),
     );

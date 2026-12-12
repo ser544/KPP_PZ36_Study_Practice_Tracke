@@ -30,12 +30,10 @@ class SupabaseAvatarStorage implements AvatarStorage {
   SupabaseAvatarStorage({
     Dio? dio,
     String url = SupabaseConfig.url,
-    String anonKey = SupabaseConfig.anonKey,
-    String bucket = SupabaseConfig.avatarsBucket,
+    this._anonKey = SupabaseConfig.anonKey,
+    this._bucket = SupabaseConfig.avatarsBucket,
   }) : _dio = dio ?? Dio(),
-       _baseUrl = url.endsWith('/') ? url.substring(0, url.length - 1) : url,
-       _anonKey = anonKey,
-       _bucket = bucket;
+       _baseUrl = url.endsWith('/') ? url.substring(0, url.length - 1) : url;
 
   final Dio _dio;
   final String _baseUrl;

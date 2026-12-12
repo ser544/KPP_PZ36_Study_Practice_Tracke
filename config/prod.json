@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "production",
+  "APP_NAME": "Трекер навчальної практики",
+  "ENABLE_TEST_TOOLS": false
+}

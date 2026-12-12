@@ -1,8 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+import 'core/config/app_config.dart';
 import 'app.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'firebase_options.dart';
@@ -22,7 +22,7 @@ Future<void> main() async {
 
     await SentryFlutter.init((options) {
       options.dsn = _sentryDsn;
-      options.environment = kDebugMode ? 'debug' : 'production';
+      options.environment = AppConfig.environment;
     }, appRunner: () => runApp(const PracticeTrackerApp()));
   }, (error, stackTrace) {});
 }

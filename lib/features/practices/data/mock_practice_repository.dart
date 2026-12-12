@@ -24,9 +24,8 @@ class MockPracticeRepository implements PracticeRepository {
   MockPracticeRepository({
     this.latency = const Duration(milliseconds: 300),
     DateTime Function()? clock,
-    LocalStore? store,
+    this._store,
   }) : _clock = clock ?? DateTime.now,
-       _store = store,
        _practices = _seedPractices(),
        _tasks = _seedTasks(),
        _diary = _seedDiary(),
@@ -223,7 +222,7 @@ class MockPracticeRepository implements PracticeRepository {
     _checkPeriod(practice.startDate, practice.endDate);
     final saved = _replace(
       _practices,
-      (p) => (p as Practice).id == practice.id,
+      (p) => (p).id == practice.id,
       practice,
       'Практику не знайдено.',
     );
@@ -310,7 +309,7 @@ class MockPracticeRepository implements PracticeRepository {
     await _delay();
     final saved = _replace(
       _tasks,
-      (t) => (t as PracticeTask).id == task.id,
+      (t) => (t).id == task.id,
       task,
       'Завдання не знайдено.',
     );
@@ -380,7 +379,7 @@ class MockPracticeRepository implements PracticeRepository {
     );
     final saved = _replace(
       _diary,
-      (e) => (e as DiaryEntry).id == entry.id,
+      (e) => (e).id == entry.id,
       entry,
       'Запис не знайдено.',
     );
@@ -444,7 +443,7 @@ class MockPracticeRepository implements PracticeRepository {
     await _delay();
     final saved = _replace(
       _skills,
-      (s) => (s as Skill).id == skill.id,
+      (s) => (s).id == skill.id,
       skill,
       'Навичку не знайдено.',
     );

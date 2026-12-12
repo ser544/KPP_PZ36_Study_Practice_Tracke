@@ -132,7 +132,7 @@ class FirestorePracticeRepository implements PracticeRepository {
         .where((doc) => doc.id != excludeId)
         .fold<double>(
           0,
-          (sum, doc) => sum + ((doc.data()['hours'] as num?)?.toDouble() ?? 0),
+          (total, doc) => total + ((doc.data()['hours'] as num?)?.toDouble() ?? 0),
         );
     if (hoursThatDay + hours > 24 + 1e-9) {
       throw const DataFailure(
@@ -254,7 +254,7 @@ class FirestorePracticeRepository implements PracticeRepository {
       final tasks = taskDocs.docs.map(taskFromDoc).toList();
       final hours = diaryDocs.docs
           .map(diaryFromDoc)
-          .fold<double>(0, (sum, entry) => sum + entry.hours);
+          .fold<double>(0, (total, entry) => total + entry.hours);
 
       return PracticeStats(
         todo: tasks.where((t) => t.status == TaskStatus.todo).length,
